@@ -23,3 +23,14 @@ ana ekrana eklenince internetsiz çalışır; veriler yalnızca iPhone'unda sakl
 ## Güncelleme
 Yeni sürümde aynı dosyaları depoya tekrar yükle; uygulama internete bağlandığında
 kendini günceller. Verilerin silinmez.
+
+## Proje durumu (Aralık 2026)
+Sürüm 1.1.0 — kullanımda, geliştirme şimdilik durduruldu.
+
+- Uygulama adresi: https://z0r0oo.github.io/Antrenman/
+- Uygulama dosyaları: `index.html`, `sw.js`, `manifest.webmanifest`, `icon-*.png`
+- `docs/telefon-gorunumu.png`: ekranların telefon görünümü (değerler örnektir)
+- `tests/`: Playwright ile otomatik testler (iPhone 14 ekranı). Çalıştırmak için klasörde
+  `python3 -m http.server 8765` başlatıp `node tests/temel-testler.js` ve `node tests/koc-testleri.js`.
+
+Geliştirmeye devam etmek istediğinde yeni bir Claude oturumunda bu depoyu seçmen yeterli.

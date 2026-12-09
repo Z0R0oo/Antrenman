@@ -1,0 +1,64 @@
+const { chromium, devices } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ ...devices['iPhone 14'] });
+  const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  const ok = (c, m) => console.log((c ? 'GEÇTİ ' : 'HATA  ') + m);
+  await p.addInitScript(() => { const RD = Date; const fixed = new RD('2026-12-07T10:00:00').getTime();
+    class D extends RD { constructor(...a){ super(...(a.length ? a : [Number(localStorage.getItem('__now') || fixed)])); } static now(){ return Number(localStorage.getItem('__now') || fixed); } }
+    window.Date = D; });
+  const setNow = async (y,m,d) => { await p.evaluate(t => localStorage.setItem('__now', String(t)), new Date(y,m,d,10).getTime()); await p.reload(); await p.waitForTimeout(250); };
+  await p.goto('http://localhost:8765/index.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(300);
+  ok(await p.locator('text=Koçunla tanış').count() === 1, 'Bugün ekranında koç tanışma kartı');
+  await p.click('text=Başla');
+  ok(await p.locator('#pf-age').count() === 1, 'Koç profil formu açıldı');
+  await p.screenshot({ path: 'k1-form.png', fullPage: true });
+  await p.click('text=Kaydet'); ok((await p.textContent('#toast')).includes('Yaş'), 'Boş form doğrulaması');
+  await p.fill('#pf-name', 'Test'); await p.fill('#pf-age', '30'); await p.fill('#pf-height', '180'); await p.fill('#pf-weight', '90');
+  await p.click('[data-act=pset][data-v=lose]'); await p.fill('#pf-targetKg', '82');
+  await p.click('[data-act=psave]'); await p.waitForTimeout(150);
+  const v = await p.textContent('#view');
+  ok(v.includes('Merhaba Test'), 'Profil kaydedildi');
+  ok(v.includes('27,8') && v.includes('Fazla kilolu'), 'VKİ 27,8 hesaplandı');
+  // BMR 10*90+6.25*180-150+5=1880, tdee 2914 -> -450 = 2464 -> 2450
+  ok(v.includes('2450'), 'Kalori önerisi 2450 kcal');
+  ok(v.includes('180 g'), 'Protein 180 g');
+  // Antrenman geçmişi oluştur: 4 bench seansı aynı değer -> plato
+  const days = [[2026,10,23],[2026,10,25],[2026,10,27],[2026,10,30],[2026,11,2],[2026,11,4]];
+  await p.evaluate(ds => { const S = JSON.parse(localStorage.kft_data_v1); ds.forEach(([y,m,d], i) => { const k = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    S.days[k] = {fit:{bench:{sets:[{w:40,r:8},{w:40,r:8},{w:40,r:8}],note:''}, squat:{sets:[{w:60,r:12},{w:60,r:12},{w:60,r:13}],note:''}}, cali:{}, cardio:{min: i%2?30:10, kind:''}, note:''}; });
+    S.bw = [{d:'2026-11-23',kg:91},{d:'2026-11-30',kg:90.6},{d:'2026-12-07',kg:90.4}]; localStorage.kft_data_v1 = JSON.stringify(S); localStorage.removeItem('kft_prev_day'); }, days);
+  await p.reload(); await p.waitForTimeout(300);
+  await p.click('#tabs [data-tab=koc]');
+  const v2 = await p.textContent('#view');
+  ok(v2.includes('Bench Press: platodasın'), 'Plato tespiti');
+  ok(v2.includes('Kilo kaybı ideal'), 'Kilo trendi değerlendirmesi (yağ yakma hedefi)');
+  ok(v2.includes('Atlanan hareketler'), 'Atlanan hareket uyarısı');
+  ok(v2.includes('Seviye testini yap'), 'Test önerisi');
+  ok(v2.includes('Geçen haftanın koç puanı'), 'Geçen haftanın koç puanı (hafta başı)');
+  const sq = await p.locator('tr:has-text("Squat") td.n').allTextContents();
+  ok(sq[0] === '60 kg' && sq[1] === '13+', 'Squat için tekrar artışı önerisi: ' + sq.join(' '));
+  const bp = await p.locator('tr:has-text("Bench Press") td.n').allTextContents();
+  ok(bp[0] === '40 kg' && bp[1] === '10–15', 'Bench için tekrar aralığı önerisi: ' + bp.join(' '));
+  console.log('plato sayısı', await p.locator('h3:has-text("platodasın")').count()); await p.screenshot({ path: 'k2-koc.png', fullPage: true });
+  await p.click('#tabs [data-tab=bugun]');
+  ok(await p.locator('.coach').count() === 1, 'Bugün ekranında koç kartı');
+  await p.click('[data-id=squat]');
+  ok((await p.textContent('#sheet .hint')).includes('60 kg × 13+'), 'Hareket sayfasında koç önerisi');
+  await p.screenshot({ path: 'k3-ex.png' });
+  await p.click('text=Bitti');
+  await p.click('#tabs [data-tab=koc]'); await p.click('text=Profili düzenle');
+  ok(await p.inputValue('#pf-age') === '30', 'Profil düzenleme formu dolu');
+  await p.click('text=Vazgeç');
+  await p.fill('#ckg', '89,8'); await p.click('[data-act=ckgsave]');
+  ok(await p.evaluate(() => JSON.parse(localStorage.kft_data_v1).bw.pop().kg) === 89.8, 'Koç ekranından kilo kaydı');
+  await setNow(2027,11,10);
+  ok((await p.evaluate(() => document.body.textContent)).length > 0, 'ok');
+  await p.click('#tabs [data-tab=koc]');
+  ok((await p.textContent('#view')).includes('31 yaş'), 'Yaş zamanla otomatik artıyor');
+  await p.setViewportSize({ width: 360, height: 740 });
+  for (const tb of ['koc','bugun']) { await p.click(`#tabs [data-tab=${tb}]`); ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'Taşma yok: ' + tb); }
+  console.log('Konsol hataları:', errs.length ? errs : 'yok');
+  await b.close();
+})();
