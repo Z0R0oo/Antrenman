@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antrenman Günlüğü</title>
+<meta name="claude:search" content="Kişisel fitness ve kalistenik antrenman takip uygulaması. Haftalık programa göre set set ağırlık ve tekrar kaydı, kalistenik hedefleri ve seviye testi, kardiyo süresi, kişisel rekorlar ve gelişim grafikleri tutulur; yaş, boy ve kiloya göre ilerlemeyi değerlendirip tavsiye veren bir koç bölümü vardır. Koyu temalı, yeşil vurgulu, iPhone için tasarlanmış bir spor günlüğü; verileri cihazda saklar, yedekleme ve geri yükleme sunar.">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Antrenman">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/*
+VOICE: sakin, odaklı, premium bir spor saati gibi; az söz, büyük rakam.
+IDEA: antrenman defteri + iOS Fitness halkaları; her set bir satır, her gün bir halka.
+PICTURE: günün programı ve set satırları ekranın kendisi; gelişimde gerçek boyutlu SVG grafikler.
+COLOUR and TYPE: siyah #000, antrasit kartlar #141416/#1d1d20, yeşil #30d158 vurgu; SF Pro (sistem).
+LAYOUT: tek sütun, alt sekme çubuğu, büyük dokunma alanları, güvenli alan boşlukları.
+*/
+:root{color-scheme:dark;--bg:#000;--s1:#141416;--s2:#1d1d20;--s3:#2a2a2e;--line:#2c2c31;--ink:#f5f5f7;--mut:#8e8e93;--mut2:#636366;--acc:#30d158;--accd:#123d1f;--acc2:#7ee2a0;--red:#ff453a;--amb:#ffd60a;--r:18px;
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+input,textarea,select{font:inherit;font-size:17px;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+textarea{min-height:84px;resize:vertical}
+h1,h2,h3,p{margin:0}
+#view{max-width:640px;margin:0 auto;padding:calc(var(--sat) + 14px) 16px calc(var(--sab) + 96px)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 14px}
+.ey{color:var(--acc);font-size:14px;font-weight:600}
+h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:26px 2px 10px}
+h3{font-size:17px;font-weight:600}
+.mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}.acc{color:var(--acc)}.red{color:var(--red)}
+.card{background:var(--s1);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card.flat{padding:0;overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sub{color:var(--mut);font-size:14px;margin-top:4px}
+.nav{display:flex;gap:8px}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-size:20px}
+.ib svg{width:20px;height:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:22px;background:var(--s2);font-weight:600;font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:var(--s2);font-weight:600;font-size:17px;margin-top:10px}
+.btn.a{background:var(--acc);color:#04210d}
+.btn.o{background:transparent;border:1px solid var(--line)}
+.btn.d{background:#3a1512;color:#ff6961}
+.btn:active,.pill:active,.ib:active,.row:active{opacity:.7}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns .btn{margin-top:10px}
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.dch{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 9px;border-radius:14px;background:var(--s1)}
+.dch span{font-size:12px;color:var(--mut)}
+.dch b{font-size:18px;font-weight:600}
+.dch i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--mut2)}
+.dch.rest i{border-color:transparent}
+.dch.ok i{background:var(--acc);border-color:var(--acc)}
+.dch.now b{color:var(--acc)}
+.dch.sel{background:var(--s3);box-shadow:inset 0 0 0 1.5px var(--acc)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stat{background:var(--s1);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.stat span{font-size:12.5px;color:var(--mut)}
+.stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* segmented */
+.seg{display:flex;background:var(--s1);border-radius:13px;padding:3px;gap:3px;margin-bottom:14px}
+.seg button{flex:1;min-height:40px;border-radius:10px;font-size:14.5px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--s3);color:var(--ink)}
+.seg button.on.g{background:var(--acc);color:#04210d}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;background:var(--s2);font-size:14.5px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--acc);color:#04210d;font-weight:600}
+/* rows */
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;min-height:64px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .rt{flex:1}
+.row .rt b{display:block;font-weight:600;font-size:16.5px}
+.row .rt small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
+.row .num{width:30px;height:30px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--mut);flex:none}
+.row.done .num{background:var(--acc);color:#04210d}
+.row .chev{color:var(--mut2);font-size:22px}
+.tag{font-size:13px;font-weight:600;padding:4px 9px;border-radius:9px;background:var(--s2);color:var(--mut);white-space:nowrap}
+.tag.ok{background:var(--accd);color:var(--acc2)}
+.tag.no{background:#3a1512;color:#ff8a80}
+.tag.pr{background:#3d3410;color:var(--amb)}
+.bar{height:8px;border-radius:4px;background:var(--s3);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .3s}
+/* plan chips */
+.plan{display:flex;gap:6px;margin:-2px 0 14px;overflow-x:auto;scrollbar-width:none}
+.plan .chip{min-height:34px;font-size:13.5px}
+/* cali */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:12px}
+.slot{display:flex;flex-direction:column;gap:4px}
+.slot span{font-size:12.5px;color:var(--mut);padding-left:2px}
+.slot input{text-align:center;font-weight:600;font-size:19px;padding:10px 4px;height:50px}
+.slot input.hit{border-color:var(--acc);background:var(--accd)}
+.addslot{border:1px dashed var(--line);border-radius:12px;height:50px;align-self:end;font-size:22px;color:var(--mut)}
+.pct{font-size:22px;font-weight:700;color:var(--acc);white-space:nowrap}
+.hint{margin-top:12px;padding:12px;border-radius:12px;background:var(--accd);color:var(--acc2);font-size:14.5px}
+.hint .btn{margin-top:8px;min-height:44px;font-size:15px}
+.warn{background:#2e2608;color:#ffe066}
+/* stepper */
+.stp{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;background:var(--s2);border-radius:12px;height:48px}
+.stp button{height:48px;font-size:22px;color:var(--acc);font-weight:500}
+.stp input{background:transparent;border:0;text-align:center;font-weight:700;font-size:18px;padding:0;height:48px;border-radius:0}
+.stp.big{height:60px;grid-template-columns:60px minmax(0,1fr) 60px}
+.stp.big button{height:60px;font-size:28px}
+.stp.big input{font-size:30px;height:60px}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.frow>span{font-size:15px}
+.frow .stp{width:160px;flex:none}
+/* fitness sets */
+.sethead,.set{display:grid;grid-template-columns:34px minmax(0,1.1fr) minmax(0,1fr) 30px;gap:6px;align-items:center}
+.sethead{font-size:12.5px;color:var(--mut);padding:0 0 6px;text-align:center}
+.set{padding:6px 0}
+.sn{text-align:center;font-weight:700;font-size:16px;line-height:1.1}
+.sn small{display:block;font-weight:500;font-size:10.5px;color:var(--mut);white-space:nowrap}
+.set.ok .sn{color:var(--acc)}
+.x{height:44px;color:var(--mut2);font-size:22px}
+.last{background:var(--s2);border-radius:14px;padding:12px 14px;margin-top:12px}
+.last b{font-size:15px}
+.sets-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sets-l span{background:var(--s3);border-radius:8px;padding:4px 9px;font-size:14px;font-weight:600;white-space:nowrap}
+.prs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.prs div{background:var(--s2);border-radius:14px;padding:10px}
+.prs b{display:block;font-size:17px;white-space:nowrap}
+.prs span{font-size:11.5px;color:var(--mut);display:block}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{padding:12px 0;border-bottom:1px solid var(--line)}
+.hist li:last-child{border-bottom:0}
+.hist .hd{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+/* cardio */
+.qk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.qk button{min-height:44px;border-radius:12px;background:var(--s2);font-weight:600}
+.qk button.on{background:var(--acc);color:#04210d}
+/* charts */
+.fig{position:relative;height:220px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.sm{height:160px}
+.grid{stroke:var(--line);stroke-width:1}
+.tick{fill:var(--mut);font-size:11px}
+.vlab{fill:var(--ink);font-size:11.5px;font-weight:600}
+.cempty{fill:var(--mut);font-size:14px}
+.ln{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.ln2{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4}
+.dot{fill:var(--bg);stroke:var(--acc);stroke-width:2}
+.tgt{stroke:var(--amb);stroke-width:1.2;stroke-dasharray:4 4}
+.tgtl{fill:var(--amb);font-size:11px}
+.br{fill:var(--acc)}
+.bro{fill:var(--s3)}
+.leg{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--acc);vertical-align:middle;margin-right:5px}
+.leg i.d{background:none;border-top:2px dashed var(--mut);height:0}
+.leg i.y{background:none;border-top:2px dashed var(--amb);height:0}
+/* heatmap */
+.hm{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;margin-top:12px}
+.hm i{aspect-ratio:1;border-radius:4px;background:var(--s2)}
+.hm i.t{background:var(--acc)}
+.hm i.m{background:#4a1d1a}
+.hm i.p{background:var(--s3)}
+.hm i.f{background:transparent;border:1px dashed var(--s3)}
+.hm i.c{box-shadow:inset 0 0 0 2px var(--ink)}
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;color:var(--mut);font-weight:500;font-size:12.5px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.n,.tbl th.n{text-align:right;white-space:nowrap}
+/* tabbar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 2px calc(var(--sab) + 6px);background:rgba(18,18,20,.86);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border-top:1px solid var(--line)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:50px;font-size:11px;font-weight:500;color:var(--mut)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--acc)}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;animation:up .25s ease}
+.sheet[hidden]{display:none}
+.shbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 8px) 12px 8px;background:rgba(0,0,0,.85);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.shbar .pill{background:transparent;color:var(--acc);padding:0 6px;font-size:17px}
+.shin{max-width:640px;margin:0 auto;padding:4px 16px calc(var(--sab) + 40px)}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+/* dialog + toast */
+.dlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:24px}
+.dlg[hidden]{display:none}
+.dlg .box{background:var(--s1);border-radius:20px;padding:20px;width:min(380px,100%)}
+.dlg p{color:var(--mut);margin-top:8px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 84px);transform:translateX(-50%);z-index:70;background:var(--s3);color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:calc(100% - 32px);text-align:center;transition:opacity .25s;pointer-events:none}
+.toast.pr{background:#3d3410;color:var(--amb)}
+.toast[hidden]{display:none}
+.empty{text-align:center;padding:30px 16px;color:var(--mut)}
+.coach{display:flex;gap:14px;align-items:flex-start}.coach>div{flex:1}.cav{width:44px;height:44px;flex:none}.cav.big{width:52px;height:52px}
+.ring{width:64px;height:64px;flex:none}
+.ring circle{fill:none;stroke-width:7}
+.lab{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+.ok-ic{color:var(--acc);font-weight:700}
+ol.steps{padding-left:20px;margin:8px 0 0;color:var(--mut);font-size:15px}
+ol.steps li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:360px){h1{font-size:26px}.stat b{font-size:19px}.frow .stp{width:140px}}
+</style>
+</head>
+<body>
+<main id="view"><p class="mut" style="padding:40px 0;text-align:center">Yükleniyor…</p></main>
+<nav class="tabs" id="tabs">
+  <button data-tab="bugun"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Bugün</button>
+  <button data-tab="gecmis"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Geçmiş</button>
+  <button data-tab="gelisim"><svg viewBox="0 0 24 24"><path d="M4 19.5h16M7 16v-4M12 16V7M17 16v-7"/></svg>Gelişim</button>
+  <button data-tab="koc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></svg>Koç</button>
+  <button data-tab="hedefler"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg>Hedefler</button>
+  <button data-tab="ayarlar"><svg viewBox="0 0 24 24"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2"/><circle cx="9" cy="16.5" r="2"/></svg>Ayarlar</button>
+</nav>
+<div class="sheet" id="sheet" hidden></div>
+<div class="dlg" id="dlg" hidden><div class="box" id="dlgb"></div></div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="file" accept="application/json,.json,text/plain" hidden>
+
+<script>
+{
+'use strict';
+const APPV = '1.1.0';
+const KEY = 'kft_data_v1', PREV = 'kft_prev_v1', PREVDAY = 'kft_prev_day', BEFORE = 'kft_before_restore';
+
+const FIT = [
+  {id:'bench', name:'Bench Press', grp:'Göğüs'},
+  {id:'pullover', name:'Pullover', grp:'Göğüs · Sırt'},
+  {id:'rgpd', name:'Reverse Grip Pulldown', grp:'Sırt'},
+  {id:'row', name:'Seated Cable Row', grp:'Sırt'},
+  {id:'military', name:'Military Press', grp:'Omuz'},
+  {id:'curl', name:'Barbell Curl', grp:'Biceps'},
+  {id:'ohte', name:'Overhead Dumbbell Triceps Extension', grp:'Triceps'},
+  {id:'squat', name:'Squat', grp:'Bacak'}
+];
+const CALI = [
+  {id:'pushup', name:'Şınav'},
+  {id:'rope', name:'İp atlama'},
+  {id:'csquat', name:'Squat'},
+  {id:'situp', name:'Mekik'}
+];
+const FITN = Object.fromEntries(FIT.map(e => [e.id, e]));
+const CALN = Object.fromEntries(CALI.map(e => [e.id, e]));
+const DOW = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const DOWS = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const MON = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const MONS = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const PLAN = {0:'rest',1:'fit',2:'cali',3:'fit',4:'cali',5:'fit',6:'rest'};
+const PLAN_N = {fit:'Fitness', cali:'Kalistenik', rest:'Dinlenme'};
+const KINDS = ['Koşu bandı','Bisiklet','Eliptik','Yürüyüş','Kürek','Diğer'];
+
+/* ---------- yardımcılar ---------- */
+const pad = n => String(n).padStart(2, '0');
+const ds = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const today = () => ds(new Date());
+const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate()+n); return ds(d); };
+const weekStart = s => { const d = pd(s); d.setDate(d.getDate() - (d.getDay()+6) % 7); return ds(d); };
+const daysBetween = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+const fD = s => { const d = pd(s); return `${d.getDate()} ${MONS[d.getMonth()]}`; };
+const fDY = s => { const d = pd(s); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
+const fS = s => { const d = pd(s); return `${d.getDate()}.${pad(d.getMonth()+1)}`; };
+const num = v => { if (v === null || v === undefined || v === '') return null; const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+const fN = n => n == null ? '' : String(Math.round(n * 100) / 100).replace('.', ',');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum = a => a.reduce((x, y) => x + (y || 0), 0);
+const fSec = n => { n = Math.round(n || 0); if (n < 60) return `${n} sn`; const m = Math.floor(n/60), s = n % 60; return s ? `${m} dk ${s} sn` : `${m} dk`; };
+const $ = id => document.getElementById(id);
+
+/* ---------- veri ---------- */
+const freshCali = () => ({
+  pushup:{unit:'reps', sets:null, per:null, step:2, hist:[]},
+  rope:{unit:'sec', sets:null, per:null, step:15, hist:[]},
+  csquat:{unit:'reps', sets:null, per:null, step:2, hist:[]},
+  situp:{unit:'reps', sets:null, per:null, step:2, hist:[]}
+});
+const fresh = () => ({v:1, created:today(), updated:0, days:{}, cali:freshCali(), tests:[], bw:[], profile:null, set:{cardio:30, lastBackup:null}});
+function migrate(o){
+  const f = fresh();
+  if (!o || typeof o !== 'object') return f;
+  const s = Object.assign(f, o);
+  s.days = o.days && typeof o.days === 'object' ? o.days : {};
+  const fc = freshCali(); s.cali = {};
+  for (const k in fc) s.cali[k] = Object.assign(fc[k], (o.cali || {})[k] || {});
+  for (const k in s.cali) if (!Array.isArray(s.cali[k].hist)) s.cali[k].hist = [];
+  s.tests = Array.isArray(o.tests) ? o.tests : [];
+  s.bw = Array.isArray(o.bw) ? o.bw : [];
+  s.set = Object.assign(fresh().set, o.set || {});
+  s.profile = o.profile && typeof o.profile === 'object' ? o.profile : null;
+  s.v = 1;
+  return s;
+}
+const readLS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const writeLS = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+const idb = {
+  db:null,
+  open(){ return new Promise(res => { try { const r = indexedDB.open('kft', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(this.db = r.result); r.onerror = () => res(null); } catch (e) { res(null); } }); },
+  async get(k){ const db = this.db || await this.open(); if (!db) return null; return new Promise(res => { try { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result ?? null); q.onerror = () => res(null); } catch (e) { res(null); } }); },
+  async put(k, v){ const db = this.db || await this.open(); if (!db) return; try { db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) {} }
+};
+let S, idbT, warned = false;
+function save(){
+  S.updated = Date.now();
+  const j = JSON.stringify(S);
+  if (!writeLS(KEY, j) && !warned) { warned = true; toast('Uyarı: veri bu tarayıcıya kaydedilemedi. Lütfen yedek al.'); }
+  clearTimeout(idbT); idbT = setTimeout(() => idb.put(KEY, j), 250);
+}
+
+/* ---------- gün & hesaplar ---------- */
+const getDay = (d, create) => { let x = S.days[d]; if (!x && create) x = S.days[d] = {fit:{}, cali:{}, cardio:{min:null, kind:''}, note:''}; if (x) { x.fit = x.fit || {}; x.cali = x.cali || {}; x.cardio = x.cardio || {min:null, kind:''}; } return x; };
+const planOf = d => (S.days[d] && S.days[d].type) || PLAN[pd(d).getDay()];
+const doneSets = e => (e && Array.isArray(e.sets) ? e.sets : []).filter(s => s && s.r > 0);
+const caliTotal = e => sum((e && e.sets || []).filter(v => v > 0));
+function isTrained(d){
+  const x = S.days[d]; if (!x) return false;
+  for (const k in (x.fit || {})) if (doneSets(x.fit[k]).length) return true;
+  for (const k in (x.cali || {})) if (caliTotal(x.cali[k]) > 0) return true;
+  return false;
+}
+const cardioMin = d => (S.days[d] && S.days[d].cardio && S.days[d].cardio.min) || 0;
+const hasAny = d => { const x = S.days[d]; return !!x && (isTrained(d) || cardioMin(d) > 0 || (x.note || '').trim() || bwOn(d) != null); };
+const bwOn = d => { const r = S.bw.find(b => b.d === d); return r ? r.kg : null; };
+function fitSessions(id){
+  return Object.keys(S.days).sort().map(d => ({d, e:S.days[d].fit && S.days[d].fit[id]}))
+    .filter(o => doneSets(o.e).length).map(o => ({d:o.d, sets:doneSets(o.e), note:o.e.note || ''}));
+}
+const lastFit = (id, before) => { const a = fitSessions(id).filter(o => o.d < before); return a[a.length-1] || null; };
+const e1 = (w, r) => w > 0 && r > 0 ? w * (1 + r / 30) : 0;
+function stat(sets){
+  let top = null, vol = 0, reps = 0, be = 0, mr = 0;
+  for (const s of sets) {
+    const w = s.w || 0; reps += s.r; vol += w * s.r; be = Math.max(be, e1(w, s.r)); mr = Math.max(mr, s.r);
+    if (!top || w > (top.w || 0) || (w === (top.w || 0) && s.r > top.r)) top = s;
+  }
+  return {mw: top ? (top.w || 0) : 0, top, vol, reps, be, mr};
+}
+function fitPRs(id, exclude){
+  const p = {mw:null, be:null, vol:null, mr:null};
+  for (const s of fitSessions(id)) {
+    if (s.d === exclude) continue;
+    const st = stat(s.sets);
+    if (!p.mw || st.mw > p.mw.v || (st.mw === p.mw.v && st.top.r > p.mw.r)) p.mw = {v:st.mw, r:st.top.r, d:s.d};
+    if (st.be > 0 && (!p.be || st.be > p.be.v)) p.be = {v:st.be, d:s.d};
+    if (st.vol > 0 && (!p.vol || st.vol > p.vol.v)) p.vol = {v:st.vol, d:s.d};
+    if (!p.mr || st.mr > p.mr.v) p.mr = {v:st.mr, d:s.d};
+  }
+  return p;
+}
+const shownPR = new Set();
+function checkPR(id, d){
+  const e = S.days[d] && S.days[d].fit[id]; const sets = doneSets(e); if (!sets.length) return;
+  const prev = fitPRs(id, d); if (!prev.mw) return; // ilk kayıt rekor sayılmaz
+  const st = stat(sets), msg = [];
+  if (st.mw > prev.mw.v) msg.push(`en yüksek ağırlık ${fN(st.mw)} kg`);
+  else if (st.be > (prev.be ? prev.be.v : 0) + 0.01) msg.push(`tahmini 1RM ${fN(Math.round(st.be*10)/10)} kg`);
+  if (st.vol > (prev.vol ? prev.vol.v : 0) + 0.01) msg.push(`seans hacmi ${fN(st.vol)} kg`);
+  if (!msg.length) return;
+  const k = `${d}|${id}|${msg.join()}`; if (shownPR.has(k)) return; shownPR.add(k);
+  toast(`Yeni rekor! ${FITN[id].name}: ${msg.join(', ')}`, 'pr');
+}
+const curTarget = id => { const t = S.cali[id]; return t && t.sets > 0 && t.per > 0 ? {sets:t.sets, per:t.per} : null; };
+const caliSucc = e => { const t = e && e.t; if (!t || !(t.sets > 0 && t.per > 0)) return null; return Math.min(1, caliTotal(e) / (t.sets * t.per)); };
+function caliSessions(id){
+  return Object.keys(S.days).sort().map(d => ({d, e:S.days[d].cali && S.days[d].cali[id]})).filter(o => caliTotal(o.e) > 0);
+}
+function daySucc(d){
+  const x = S.days[d]; if (!x) return null;
+  if (!CALI.some(c => caliTotal(x.cali[c.id]) > 0)) return null;
+  // Hedefi olan ama hiç yapılmayan hareketler %0 sayılır
+  const a = CALI.map(c => { const e = x.cali[c.id], t = (e && e.t) || curTarget(c.id); return t ? caliSucc({sets:e ? e.sets : [], t}) : null; }).filter(v => v != null);
+  return a.length ? sum(a) / a.length : null;
+}
+const unitOf = id => S.cali[id].unit === 'sec' ? 'sec' : 'reps';
+const fV = (id, v) => unitOf(id) === 'sec' ? fSec(v) : `${fN(v)} tekrar`;
+const fVs = (id, v) => unitOf(id) === 'sec' ? `${fN(v)} sn` : fN(v);
+function readyToRaise(id){
+  const t = curTarget(id); if (!t) return false;
+  const a = caliSessions(id).slice(-2);
+  return a.length === 2 && a.every(o => o.e.t && o.e.t.sets === t.sets && o.e.t.per === t.per && caliSucc(o.e) >= 1);
+}
+function weekStats(wk){
+  let planned = 0, trained = 0, cMin = 0, cTarget = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(wk, i), p = planOf(d);
+    if (p !== 'rest') planned++;
+    if (isTrained(d)) trained++;
+    cMin += cardioMin(d);
+    if (p === 'fit') cTarget += S.set.cardio;
+  }
+  return {planned, trained, cMin, cTarget};
+}
+function firstDate(){ const k = Object.keys(S.days).filter(hasAny).sort(); return k[0] || today(); }
+function streak(){
+  let d = today(); if (!isTrained(d)) d = addDays(d, -1);
+  const f = firstDate(); let n = 0;
+  for (let i = 0; i < 2000 && d >= f; i++, d = addDays(d, -1)) {
+    if (isTrained(d)) n++;
+    else if (planOf(d) !== 'rest') break;
+  }
+  return n;
+}
+function consistency(nDays){
+  const t = today(), f = firstDate(); let planned = 0, done = 0;
+  for (let i = 0; i < nDays; i++) {
+    const d = addDays(t, -i); if (d < f) break;
+    if (planOf(d) === 'rest') continue;
+    const tr = isTrained(d);
+    if (d === t && !tr) continue;
+    planned++; if (tr) done++;
+  }
+  return planned ? {p:done / planned, planned, done} : null;
+}
+
+/* ---------- grafikler ---------- */
+const RO = new ResizeObserver(es => { for (const e of es) paint(e.target); });
+const observed = new Set();
+let PEND = [];
+const fig = (id, cls = '') => `<div class="fig ${cls}" id="${id}"><svg></svg></div>`;
+function mountCharts(){
+  for (const el of observed) if (!el.isConnected) { RO.unobserve(el); observed.delete(el); }
+  for (const [id, cfg] of PEND) { const el = $(id); if (!el) continue; el._cfg = cfg; if (!observed.has(el)) { RO.observe(el); observed.add(el); } paint(el); }
+  PEND = [];
+}
+function nice(r){ const e = Math.pow(10, Math.floor(Math.log10(r))), f = r / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
+function paint(el){
+  const c = el._cfg, s = el.querySelector('svg'); if (!c || !s) return;
+  const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+  s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const data = c.data || [];
+  if (!data.length || data.every(p => p.v == null)) { s.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" class="cempty">${esc(c.empty || 'Henüz veri yok')}</text>`; return; }
+  const fmt = c.fmt || fN, bar = c.type === 'bar';
+  const vals = data.flatMap(p => [p.v, p.t]).filter(v => v != null); if (c.target != null) vals.push(c.target);
+  let lo = bar || c.zero ? 0 : Math.min(...vals), hi = Math.max(...vals);
+  if (hi === lo) { hi = hi + (Math.abs(hi) * 0.1 || 1); if (!(bar || c.zero)) lo = lo - (Math.abs(lo) * 0.1 || 1); }
+  const st = nice((hi - lo) / 4); lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
+  if (lo < 0 && Math.min(...vals) >= 0) lo = 0;
+  const L = W < 380 ? 36 : 44, R = 14, T = 18, B = 24, iw = W - L - R, ih = H - T - B;
+  const y = v => T + ih - (v - lo) / (hi - lo) * ih;
+  const n = data.length, bw = iw / n;
+  const x = i => bar ? L + bw * i + bw / 2 : (n === 1 ? L + iw / 2 : L + i * iw / (n - 1));
+  let g = '';
+  const steps = Math.round((hi - lo) / st);
+  for (let k = 0; k <= steps; k++) { const v = lo + k * st, yy = y(v).toFixed(1); g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" class="grid"/><text x="${L-6}" y="${+yy+4}" text-anchor="end" class="tick">${esc(fN(v))}</text>`; }
+  const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(iw / 48))));
+  data.forEach((p, i) => { if (i % every === 0) g += `<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle" class="tick">${esc(p.l)}</text>`; });
+  if (c.target != null) { const yy = y(c.target).toFixed(1); g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" class="tgt"/><text x="${W-R}" y="${yy-5}" text-anchor="end" class="tgtl">hedef ${esc(fmt(c.target))}</text>`; }
+  if (bar) {
+    const w = Math.min(30, bw * 0.64);
+    data.forEach((p, i) => { if (p.v == null) return; const yy = y(p.v), h = Math.max(p.v > 0 ? 2 : 0, T + ih - yy);
+      g += `<rect x="${(x(i)-w/2).toFixed(1)}" y="${(T+ih-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" class="${p.v > 0 ? 'br' : 'bro'}"/>`;
+      if (bw >= 26 && p.v > 0) g += `<text x="${x(i).toFixed(1)}" y="${(T+ih-h-5).toFixed(1)}" text-anchor="middle" class="vlab">${esc(fmt(p.v))}</text>`; });
+  } else {
+    const tp = data.map((p, i) => p.t != null ? `${x(i).toFixed(1)},${y(p.t).toFixed(1)}` : null).filter(Boolean);
+    if (tp.length > 1) g += `<polyline points="${tp.join(' ')}" class="ln2"/>`;
+    const pts = data.map((p, i) => p.v != null ? [x(i), y(p.v), p.v] : null).filter(Boolean);
+    if (pts.length > 1) {
+      g += `<defs><linearGradient id="ga${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30d158" stop-opacity=".28"/><stop offset="1" stop-color="#30d158" stop-opacity="0"/></linearGradient></defs>`;
+      g += `<path d="M${pts[0][0].toFixed(1)},${T+ih} ${pts.map(q => `L${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ')} L${pts[pts.length-1][0].toFixed(1)},${T+ih}Z" fill="url(#ga${el.id})"/>`;
+      g += `<polyline points="${pts.map(q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ')}" class="ln"/>`;
+    }
+    if (pts.length <= 40) pts.forEach(q => g += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.6" class="dot"/>`);
+    const lq = pts[pts.length-1];
+    g += `<text x="${Math.min(lq[0], W - R - 2).toFixed(1)}" y="${(lq[1]-10).toFixed(1)}" text-anchor="${lq[0] > W - 60 ? 'end' : 'middle'}" class="vlab">${esc(fmt(lq[2]))}</text>`;
+  }
+  s.innerHTML = g;
+}
+
+/* ---------- arayüz durumu ---------- */
+const TABS = ['bugun','gecmis','gelisim','koc','hedefler','ayarlar'];
+let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'bugun';
+let cur = today(), gTab = 'fit', gEx = 'bench', gMet = 'mw', gCali = 'pushup', sheet = null, testDraft = null;
+
+function render(){
+  const fn = {bugun:vToday, gecmis:vHist, gelisim:vProg, hedefler:vGoals, ayarlar:vSet, koc:vCoach}[tab];
+  $('view').innerHTML = fn();
+  for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.tab === tab);
+  mountCharts();
+}
+function go(t){ tab = t; try { history.replaceState(null, '', '#' + t); } catch (e) { location.hash = t; } render(); window.scrollTo(0, 0); }
+
+/* ---------- BUGÜN ---------- */
+function vToday(){
+  const d = cur, x = S.days[d], p = planOf(d), wk = weekStart(d), ws = weekStats(wk), isT = d === today();
+  let strip = '';
+  for (let i = 0; i < 7; i++) {
+    const dd = addDays(wk, i), pp = planOf(dd);
+    strip += `<button class="dch ${dd===d?'sel':''} ${dd===today()?'now':''} ${isTrained(dd)?'ok':''} ${pp==='rest'?'rest':''}" data-act="go" data-d="${dd}" aria-label="${DOW[pd(dd).getDay()]} ${fD(dd)}"><span>${DOWS[pd(dd).getDay()]}</span><b>${pd(dd).getDate()}</b><i></i></button>`;
+  }
+  const stk = streak();
+  let h = `<header class="top"><div><p class="ey">${isT ? 'Bugün' : (d < today() ? 'Geçmiş gün' : 'İleri tarih')}</p><h1>${DOW[pd(d).getDay()]}, ${pd(d).getDate()} ${MON[pd(d).getMonth()]}</h1></div>
+  <div class="nav"><button class="ib" data-act="shift" data-n="-7" aria-label="Önceki hafta">‹</button>${isT ? '' : `<button class="pill" data-act="go" data-d="${today()}">Bugün</button>`}<button class="ib" data-act="shift" data-n="7" aria-label="Sonraki hafta">›</button></div></header>
+  <div class="week">${strip}</div>
+  <div class="stats"><div class="stat"><b>${ws.trained}/${ws.planned}</b><span>Haftalık antrenman</span></div><div class="stat"><b id="wkc">${ws.cMin} dk</b><span>Haftalık kardiyo</span></div><div class="stat"><b>${stk}</b><span>Antrenman serisi</span></div></div>`;
+  h += backupNag();
+  if (isT) h += coachMini();
+  const def = PLAN[pd(d).getDay()];
+  h += `<div class="plan">${['fit','cali','rest'].map(t => `<button class="chip ${p===t?'on':''}" data-act="ptype" data-t="${t}">${PLAN_N[t]}${t===def?' (program)':''}</button>`).join('')}</div>`;
+  if (p === 'fit') h += fitDay(d) + cardioCard(d, true);
+  else if (p === 'cali') h += caliDay(d) + cardioCard(d, false);
+  else h += `<div class="card"><h3>Dinlenme günü</h3><p class="sub">Kaslar dinlenirken güçlenir. İstersen hafif bir yürüyüş kaydedebilirsin.</p></div>` + cardioCard(d, false, true);
+  const bw = bwOn(d);
+  h += `<h2>Günlük kayıt</h2><div class="card"><label class="lab" for="bwi" style="margin-top:0">Vücut ağırlığı (kg)</label><input id="bwi" data-in="bw" inputmode="decimal" placeholder="Örn. tartıldıysan gir" value="${esc(fN(bw))}">
+  <label class="lab" for="dn">Günün notu</label><textarea id="dn" data-in="dnote" placeholder="Nasıl hissettin, uyku, enerji…">${esc(x ? x.note : '')}</textarea></div>`;
+  return h;
+}
+function backupNag(){
+  if (!Object.keys(S.days).some(hasAny)) return '';
+  const lb = S.set.lastBackup; const age = lb ? daysBetween(lb.slice(0,10), today()) : null;
+  if (age != null && age < 7) return '';
+  return `<div class="hint warn" style="margin:0 0 14px">${lb ? `Son yedek ${age} gün önce alındı.` : 'Henüz hiç yedek almadın.'} Verilerin cihazda güvende, yine de düzenli yedek önerilir.<button class="btn" data-act="export">Şimdi yedekle</button></div>`;
+}
+function fitDay(d){
+  const x = S.days[d]; let done = 0, rows = '';
+  FIT.forEach((e, i) => {
+    const sets = doneSets(x && x.fit[e.id]), ok = sets.length > 0; if (ok) done++;
+    let info;
+    if (ok) { const st = stat(sets); info = `<span class="acc">Bugün: ${sets.length} set · en iyi ${fN(st.mw)} kg × ${st.top.r}</span>`; }
+    else { const l = lastFit(e.id, d); info = l ? `Son (${fD(l.d)}): ${l.sets.map(s => `${fN(s.w||0)}×${s.r}`).join(' · ')}` : 'Henüz kayıt yok'; }
+    rows += `<button class="row ${ok?'done':''}" data-act="ex" data-id="${e.id}"><span class="num">${ok ? '✓' : i+1}</span><span class="rt"><b>${esc(e.name)}</b><small>${esc(e.grp)} · ${info}</small></span><span class="chev">›</span></button>`;
+  });
+  return `<div class="ch" style="margin:4px 2px 10px"><h2 style="margin:0">Fitness</h2><span class="tag ${done===8?'ok':''}">${done}/8 hareket</span></div><div class="card flat">${rows}</div>`;
+}
+function caliDay(d){
+  const x = S.days[d];
+  const noT = CALI.every(c => !curTarget(c.id));
+  let h = `<div class="ch" style="margin:4px 2px 10px"><h2 style="margin:0">Kalistenik</h2><span class="tag ok" id="dsucc">${dsTxt(d)}</span></div>`;
+  if (noT) h += `<div class="hint" style="margin:0 0 12px">Henüz hedefin yok. Önce seviye testini yap, sonra hedeflerini belirle.<button class="btn a" data-act="test">Seviye testine başla</button></div>`;
+  for (const c of CALI) h += caliCard(c.id, d, x && x.cali[c.id]);
+  return h;
+}
+const dsTxt = d => { const v = daySucc(d); return v == null ? 'Başarı —' : `Günlük başarı %${Math.round(v*100)}`; };
+function caliCard(id, d, e){
+  const t = (e && e.t && e.t.sets > 0) ? (d === today() ? curTarget(id) || e.t : e.t) : curTarget(id);
+  const n = Math.max(e && e.sets ? e.sets.length : 0, t ? t.sets : 3);
+  const sets = e && e.sets || [];
+  const prev = caliSessions(id).filter(o => o.d < d).pop();
+  const u = unitOf(id) === 'sec' ? 'sn' : 'tekrar';
+  let slots = '';
+  for (let i = 0; i < n; i++) { const v = sets[i]; slots += `<label class="slot"><span>${i+1}. set</span><input data-in="cali" data-id="${id}" data-i="${i}" inputmode="numeric" placeholder="${t ? t.per : '—'}" value="${v != null ? esc(fN(v)) : ''}" class="${t && v >= t.per ? 'hit' : ''}" aria-label="${CALN[id].name} ${i+1}. set ${u}"></label>`; }
+  slots += `<button class="addslot" data-act="caliadd" data-id="${id}" aria-label="Set ekle">+</button>`;
+  const sc = caliSucc(e ? Object.assign({}, e, {t}) : null);
+  let tip = '';
+  if (readyToRaise(id) && d === today()) tip = `<div class="hint">Son iki antrenmanda hedefi tamamladın. Hedefi ${fVs(id, S.cali[id].step)} artırmaya hazırsın.<button class="btn a" data-act="inc" data-id="${id}">Hedefi artır</button></div>`;
+  return `<div class="card" id="cc-${id}"><div class="ch"><h3>${esc(CALN[id].name)}</h3><span class="pct" id="p-${id}">${sc == null ? '' : '%' + Math.round(sc*100)}</span></div>
+  <p class="sub">${t ? `Hedef: ${t.sets} set × ${fV(id, t.per)}` : 'Hedef belirlenmedi'}${prev ? ` · Önceki (${fD(prev.d)}): ${prev.e.sets.filter(v => v > 0).map(v => fVs(id, v)).join(' · ')}` : ''}</p>
+  <div class="slots">${slots}</div>
+  ${t ? `<div class="bar"><i id="b-${id}" style="width:${Math.round((sc||0)*100)}%"></i></div>` : ''}
+  <p class="sub" id="tot-${id}">Toplam: ${fV(id, caliTotal(e))}${t ? ` / ${fV(id, t.sets * t.per)}` : ''}</p>
+  ${tip}</div>`;
+}
+function cardioCard(d, required, walk){
+  const c = (S.days[d] && S.days[d].cardio) || {min:null, kind:''}, tgt = S.set.cardio;
+  const m = c.min || 0, ok = m >= tgt;
+  const title = walk ? 'Hafif yürüyüş' : required ? 'Kardiyo' : 'Ekstra kardiyo';
+  const kind = c.kind || (walk ? 'Yürüyüş' : '');
+  return `<h2>${title}</h2><div class="card"><div class="ch"><span class="sub" style="margin:0">${required ? `Hedef ${tgt} dk` : 'İsteğe bağlı'} · Bu hafta toplam <b id="wkc2">${weekStats(weekStart(d)).cMin}</b> dk</span>${required ? `<span class="tag ${ok?'ok':'no'}" id="cst">${ok ? 'Tamamlandı' : 'Tamamlanmadı'}</span>` : ''}</div>
+  <div class="stp big" style="margin-top:12px"><button data-act="cstep" data-n="-5" aria-label="5 dakika azalt">−</button><input data-in="cmin" inputmode="numeric" placeholder="0" value="${c.min != null ? esc(fN(c.min)) : ''}" aria-label="Kardiyo süresi dakika"><button data-act="cstep" data-n="5" aria-label="5 dakika arttır">+</button></div>
+  <p class="sub" style="text-align:center">dakika</p>
+  <div class="qk">${[10,20,30,45].map(v => `<button data-act="cset" data-n="${v}" class="${c.min===v?'on':''}">${v} dk</button>`).join('')}</div>
+  <div class="chips">${KINDS.map(k => `<button class="chip ${kind===k?'on':''}" data-act="ckind" data-k="${k}">${k}</button>`).join('')}</div></div>`;
+}
+
+/* ---------- HAREKET SAYFASI ---------- */
+function exSets(id, d){
+  const e = S.days[d] && S.days[d].fit[id];
+  if (e && e.sets && e.sets.length) return {sets:e.sets, carried:false, saved:true};
+  const l = lastFit(id, d);
+  if (l) return {sets:l.sets.map(s => ({w:s.w, r:null})), carried:true, saved:false};
+  return {sets:[{w:null,r:null},{w:null,r:null},{w:null,r:null}], carried:false, saved:false};
+}
+function materialize(id, d){
+  const x = getDay(d, true);
+  if (!x.fit[id] || !x.fit[id].sets) x.fit[id] = {sets:exSets(id, d).sets.map(s => ({w:s.w, r:s.r})), note:(x.fit[id] && x.fit[id].note) || ''};
+  return x.fit[id];
+}
+function setsHTML(id, d){
+  const {sets, carried} = exSets(id, d), l = lastFit(id, d);
+  let h = `<div class="sethead"><span>Set</span><span>Ağırlık (kg)</span><span>Tekrar</span><span></span></div>`;
+  sets.forEach((s, i) => {
+    const pv = l && l.sets[i];
+    h += `<div class="set ${s.r > 0 ? 'ok' : ''}"><div class="sn">${i+1}${pv ? `<small>önce ${fN(pv.w||0)}×${pv.r}</small>` : ''}</div>
+    <div class="stp"><button data-act="fs" data-f="w" data-i="${i}" data-n="-2.5" aria-label="Ağırlığı azalt">−</button><input data-in="fw" data-i="${i}" inputmode="decimal" placeholder="kg" value="${s.w != null ? esc(fN(s.w)) : ''}" aria-label="${i+1}. set ağırlık"><button data-act="fs" data-f="w" data-i="${i}" data-n="2.5" aria-label="Ağırlığı arttır">+</button></div>
+    <div class="stp"><button data-act="fs" data-f="r" data-i="${i}" data-n="-1" aria-label="Tekrarı azalt">−</button><input data-in="fr" data-i="${i}" inputmode="numeric" placeholder="${pv ? pv.r : '—'}" value="${s.r != null ? esc(fN(s.r)) : ''}" aria-label="${i+1}. set tekrar"><button data-act="fs" data-f="r" data-i="${i}" data-n="1" aria-label="Tekrarı arttır">+</button></div>
+    <button class="x" data-act="delset" data-i="${i}" aria-label="${i+1}. seti sil">×</button></div>`;
+  });
+  h += `<button class="btn o" data-act="addset">+ Set ekle</button>`;
+  if (carried) h += `<p class="sub" style="margin-top:10px">Ağırlıklar son antrenmandan taşındı. Değiştirebilirsin; tekrarları girdiğin setler kaydedilir.</p>`;
+  return h;
+}
+function vEx(id, d){
+  const ex = FITN[id], l = lastFit(id, d), pr = fitPRs(id), e = S.days[d] && S.days[d].fit[id];
+  const ses = fitSessions(id);
+  PEND.push(['exch', {type:'line', data:ses.slice(-20).map(s => ({l:fS(s.d), v:stat(s.sets).mw})), fmt:v => fN(v), empty:'İlk antrenmandan sonra grafik oluşur'}]);
+  let h = `<div class="shbar"><button class="pill" data-act="close">‹ Geri</button><button class="pill" data-act="close" style="font-weight:700">Bitti</button></div><div class="shin">
+  <p class="ey">${esc(ex.grp)} · ${fDY(d)}</p><h1>${esc(ex.name)}</h1>`;
+  h += l ? `<div class="last"><b>Son antrenman · ${fD(l.d)}</b><div class="sets-l">${l.sets.map(s => `<span>${fN(s.w||0)} kg × ${s.r}</span>`).join('')}</div>${l.note ? `<p class="sub">Not: ${esc(l.note)}</p>` : ''}</div>`
+         : `<div class="last"><b>İlk kayıt</b><p class="sub">Bu hareket için önceki antrenman yok. Başlangıç değerlerini sen gir.</p></div>`;
+  if (pr.mw) h += `<div class="prs"><div><span>Maks. ağırlık</span><b>${fN(pr.mw.v)} kg</b><span>${pr.mw.r} tekrar · ${fD(pr.mw.d)}</span></div><div><span>Tahmini 1RM</span><b>${pr.be ? fN(Math.round(pr.be.v*10)/10) + ' kg' : '—'}</b><span>${pr.be ? fD(pr.be.d) : ''}</span></div><div><span>En yüksek hacim</span><b>${pr.vol ? fN(pr.vol.v) : '—'}</b><span>${pr.vol ? 'kg · ' + fD(pr.vol.d) : ''}</span></div></div>`;
+  const nx = nextFor(id, d);
+  if (nx) h += `<div class="hint"><b>Koç önerisi: ${fN(nx.w)} kg × ${nx.r} tekrar</b><br>${esc(nx.why)}</div>`;
+  h += `<h2>Setler</h2><div class="card" id="sets">${setsHTML(id, d)}</div>
+  <label class="lab" for="exn">Antrenman notu</label><textarea id="exn" data-in="exnote" placeholder="Form, tempo, ağrı, makine ayarı…">${esc(e ? e.note : '')}</textarea>
+  <h2>Ağırlık gelişimi</h2><div class="card">${fig('exch','sm')}</div>
+  <h2>Geçmiş</h2><div class="card">${ses.length ? `<ul class="hist">${ses.slice().reverse().slice(0, 12).map(s => { const st = stat(s.sets); return `<li><div class="hd"><span>${fDY(s.d)}</span><span>Hacim ${fN(st.vol)} kg</span></div><div class="sets-l">${s.sets.map(q => `<span>${fN(q.w||0)}×${q.r}</span>`).join('')}</div>${s.note ? `<p class="sub">${esc(s.note)}</p>` : ''}</li>`; }).join('')}</ul>` : '<p class="mut">Henüz geçmiş yok.</p>'}
+  ${ses.length > 12 ? `<button class="btn o" data-act="toprog" data-id="${id}">Tüm geçmiş ve grafikler</button>` : ''}</div></div>`;
+  return h;
+}
+
+/* ---------- SEVİYE TESTİ ---------- */
+function vTest(){
+  const t = testDraft;
+  let h = `<div class="shbar"><button class="pill" data-act="close">‹ Vazgeç</button><span></span></div><div class="shin"><p class="ey">Kalistenik</p><h1>Seviye testi</h1>
+  <p class="sub" style="font-size:15px">Isındıktan sonra her hareketten tek sette, formu bozmadan yapabildiğin maksimumu gir. Hareketler arasında 2–3 dakika dinlen. Yapmadığın hareketi boş bırak.</p>
+  <div class="card" style="margin-top:14px"><label class="lab" for="tdate" style="margin-top:0">Test tarihi</label><input type="date" id="tdate" data-in="tdate" value="${t.d}">`;
+  for (const c of CALI) {
+    const u = unitOf(c.id) === 'sec' ? 'kesintisiz süre (saniye)' : 'maksimum tekrar';
+    h += `<label class="lab" for="t-${c.id}">${esc(c.name)} — ${u}</label><input id="t-${c.id}" data-in="test" data-id="${c.id}" inputmode="numeric" placeholder="Sonucunu gir" value="${t.res[c.id] != null ? t.res[c.id] : ''}">`;
+  }
+  h += `<button class="btn a" data-act="savetest">Testi kaydet</button></div></div>`;
+  return h;
+}
+const suggest = (id, max) => unitOf(id) === 'sec' ? Math.max(5, Math.round(max * 0.6 / 5) * 5) : Math.max(1, Math.round(max * 0.6));
+function vTestRes(){
+  const t = S.tests[sheet.i]; const first = S.tests[0];
+  let h = `<div class="shbar"><span></span><button class="pill" data-act="close" style="font-weight:700">Bitti</button></div><div class="shin"><p class="ey">Test sonucu · ${fDY(t.d)}</p><h1>Önerilen hedefler</h1>
+  <p class="sub" style="font-size:15px">Öneri: 3 set × maksimumunun yaklaşık %60'ı. Bu, hacim biriktirip kademeli artış için güvenli bir başlangıçtır. Uygulamadan önce değiştirmek istersen Hedefler sekmesini kullan.</p>`;
+  for (const c of CALI) {
+    const v = t.res[c.id]; if (v == null) continue;
+    const s = suggest(c.id, v), diff = first && first !== t && first.res[c.id] != null ? v - first.res[c.id] : null;
+    h += `<div class="card"><div class="ch"><h3>${esc(c.name)}</h3><span class="tag">Maks. ${fVs(c.id, v)}</span></div>
+    ${diff != null ? `<p class="sub">İlk teste göre: <b class="${diff >= 0 ? 'acc' : 'red'}">${diff >= 0 ? '+' : ''}${fVs(c.id, diff)}</b></p>` : ''}
+    <p class="sub">Öneri: 3 set × ${fV(c.id, s)}</p><button class="btn a" data-act="apply" data-id="${c.id}" data-v="${s}">Hedef olarak uygula</button></div>`;
+  }
+  h += `<button class="btn" data-act="applyall">Tüm önerileri uygula</button></div>`;
+  return h;
+}
+
+/* ---------- GEÇMİŞ ---------- */
+function vHist(){
+  const ds_ = Object.keys(S.days).filter(hasAny).sort().reverse();
+  let h = `<header class="top"><div><p class="ey">Kayıtlar</p><h1>Geçmiş</h1></div></header>`;
+  if (!ds_.length) return h + `<div class="card empty">Henüz kayıtlı antrenman yok.<br>Bugün sekmesinden ilk antrenmanını gir.</div>`;
+  let curM = '';
+  for (const d of ds_) {
+    const m = d.slice(0, 7);
+    if (m !== curM) { if (curM) h += `</div>`; curM = m; const dd = pd(d); h += `<h2>${MON[dd.getMonth()]} ${dd.getFullYear()}</h2><div class="card flat">`; }
+    const x = S.days[d], parts = [];
+    const fe = FIT.filter(e => doneSets(x.fit[e.id]).length);
+    if (fe.length) parts.push(`Fitness ${fe.length} hareket · ${sum(fe.map(e => doneSets(x.fit[e.id]).length))} set`);
+    const sc = daySucc(d), ce = CALI.filter(c => caliTotal(x.cali[c.id]) > 0);
+    if (ce.length) parts.push(`Kalistenik ${ce.length} hareket${sc != null ? ` · %${Math.round(sc*100)}` : ''}`);
+    if (cardioMin(d)) parts.push(`Kardiyo ${cardioMin(d)} dk`);
+    if (bwOn(d) != null) parts.push(`${fN(bwOn(d))} kg`);
+    if (!parts.length && x.note) parts.push('Not');
+    h += `<button class="row ${isTrained(d)?'done':''}" data-act="open" data-d="${d}"><span class="num">${pd(d).getDate()}</span><span class="rt"><b>${DOW[pd(d).getDay()]}</b><small>${esc(parts.join(' · '))}</small></span><span class="chev">›</span></button>`;
+  }
+  return h + `</div>`;
+}
+
+/* ---------- GELİŞİM ---------- */
+function vProg(){
+  let h = `<header class="top"><div><p class="ey">Gelişim</p><h1>İlerlemen</h1></div></header>
+  <div class="seg">${[['fit','Fitness'],['cali','Kalistenik'],['gen','Genel']].map(([k,n]) => `<button class="${gTab===k?'on':''}" data-act="gtab" data-k="${k}">${n}</button>`).join('')}</div>`;
+  if (gTab === 'fit') h += progFit(); else if (gTab === 'cali') h += progCali(); else h += progGen();
+  return h;
+}
+function progFit(){
+  const ses = fitSessions(gEx), pr = fitPRs(gEx);
+  const M = {mw:['Maks. ağırlık','kg'], reps:['Toplam tekrar',''], mr:['En iyi set tekrarı',''], vol:['Hacim','kg'], be:['Tahmini 1RM','kg']};
+  PEND.push(['pfit', {type:'line', data:ses.map(s => { const st = stat(s.sets); return {l:fS(s.d), v:Math.round(st[gMet]*10)/10}; }), empty:'Bu hareket için henüz kayıt yok'}]);
+  let h = `<div class="chips">${FIT.map(e => `<button class="chip ${gEx===e.id?'on':''}" data-act="gex" data-id="${e.id}">${esc(e.name)}</button>`).join('')}</div>
+  <div class="card" style="margin-top:12px"><div class="ch"><h3>${esc(FITN[gEx].name)}</h3><span class="mut sm">${ses.length} antrenman</span></div>
+  <div class="chips">${Object.entries(M).map(([k,[n]]) => `<button class="chip ${gMet===k?'on':''}" data-act="gmet" data-k="${k}">${n}</button>`).join('')}</div>
+  ${fig('pfit')}<p class="sub">${M[gMet][0]}${M[gMet][1] ? ' (' + M[gMet][1] + ')' : ''}, antrenman bazında. Tahmini 1RM = ağırlık × (1 + tekrar/30).</p></div>`;
+  if (pr.mw) h += `<h2>Kişisel rekorlar</h2><div class="prs" style="margin-top:0"><div><span>Maks. ağırlık</span><b>${fN(pr.mw.v)} kg</b><span>${pr.mw.r} tekrar · ${fD(pr.mw.d)}</span></div><div><span>Tahmini 1RM</span><b>${pr.be ? fN(Math.round(pr.be.v*10)/10) + ' kg' : '—'}</b><span>${pr.be ? fD(pr.be.d) : ''}</span></div><div><span>En iyi set</span><b>${pr.mr.v} tekrar</b><span>${fD(pr.mr.d)}</span></div></div>`;
+  if (ses.length) h += `<h2>Antrenmanlar</h2><div class="card"><table class="tbl"><thead><tr><th>Tarih</th><th>Setler</th><th class="n">Hacim</th></tr></thead><tbody>${ses.slice().reverse().map(s => `<tr><td style="white-space:nowrap">${fD(s.d)}</td><td>${s.sets.map(q => `${fN(q.w||0)}×${q.r}`).join(', ')}</td><td class="n">${fN(stat(s.sets).vol)}</td></tr>`).join('')}</tbody></table></div>`;
+  return h;
+}
+function progCali(){
+  const id = gCali, ses = caliSessions(id);
+  PEND.push(['pcal', {type:'line', zero:true, data:ses.map(o => ({l:fS(o.d), v:caliTotal(o.e), t:o.e.t ? o.e.t.sets * o.e.t.per : null})), fmt:v => fVs(id, v), empty:'Bu hareket için henüz kayıt yok'}]);
+  PEND.push(['pcs', {type:'bar', zero:true, target:100, data:ses.slice(-14).map(o => { const s = caliSucc(o.e); return {l:fS(o.d), v:s == null ? null : Math.round(s*100)}; }), fmt:v => '%' + fN(v), empty:'Başarı oranı için hedef belirle'}]);
+  PEND.push(['pbest', {type:'line', zero:true, data:ses.map(o => ({l:fS(o.d), v:Math.max(...o.e.sets.filter(v => v > 0))})), fmt:v => fVs(id, v)}]);
+  let h = `<div class="chips">${CALI.map(c => `<button class="chip ${gCali===c.id?'on':''}" data-act="gcal" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+  <div class="card" style="margin-top:12px"><h3>Toplam ${unitOf(id)==='sec'?'süre (sn)':'tekrar'}</h3>${fig('pcal')}<div class="leg"><span><i></i>Gerçekleşen</span><span><i class="d"></i>Hedef toplamı</span></div></div>
+  <div class="card"><h3>En iyi set</h3>${fig('pbest','sm')}</div>
+  <div class="card"><h3>Başarı oranı (son 14)</h3>${fig('pcs','sm')}</div>`;
+  const tests = S.tests.filter(t => t.res[id] != null);
+  h += `<h2>Seviye testleri</h2><div class="card">${tests.length ? `<table class="tbl"><thead><tr><th>Tarih</th><th class="n">Sonuç</th><th class="n">Fark</th></tr></thead><tbody>${tests.map((t, i) => { const df = i ? t.res[id] - tests[0].res[id] : null; return `<tr><td>${fDY(t.d)}</td><td class="n">${fVs(id, t.res[id])}</td><td class="n ${df > 0 ? 'acc' : df < 0 ? 'red' : ''}">${df == null ? '—' : (df > 0 ? '+' : '') + fVs(id, df)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="mut">Henüz test yok.</p>'}<button class="btn" data-act="test">Yeni test yap</button></div>`;
+  return h;
+}
+function progGen(){
+  const t = today(), w0 = weekStart(t), weeks = [];
+  for (let i = 11; i >= 0; i--) weeks.push(addDays(w0, -7 * i));
+  const f = firstDate();
+  PEND.push(['pw', {type:'bar', zero:true, target:5, data:weeks.map(w => ({l:fS(w), v:addDays(w, 6) < f ? null : weekStats(w).trained})), empty:'Henüz antrenman yok'}]);
+  PEND.push(['pc', {type:'bar', zero:true, target:3 * S.set.cardio, data:weeks.map(w => ({l:fS(w), v:addDays(w, 6) < f ? null : weekStats(w).cMin})), empty:'Henüz kardiyo yok'}]);
+  const bw = S.bw.slice().sort((a, b) => a.d < b.d ? -1 : 1);
+  PEND.push(['pbw', {type:'line', data:bw.map(b => ({l:fS(b.d), v:b.kg})), fmt:v => fN(v), empty:'Kilo kaydı ekle'}]);
+  const total = Object.keys(S.days).filter(isTrained).length, c4 = consistency(28), call = consistency(3650), stk = streak();
+  const tr = consistency(3650);
+  let h = `<div class="stats two"><div class="stat"><b>${total}</b><span>Toplam antrenman</span></div><div class="stat"><b>${stk}</b><span>Antrenman serisi (dinlenme bozmaz)</span></div>
+  <div class="stat"><b>${c4 ? '%' + Math.round(c4.p*100) : '—'}</b><span>Devamlılık · son 4 hafta</span></div><div class="stat"><b>${call ? '%' + Math.round(call.p*100) : '—'}</b><span>Devamlılık · başlangıçtan beri</span></div></div>`;
+  // ısı haritası: son 16 hafta
+  let cells = ''; const hs = addDays(w0, -7 * 15);
+  for (let i = 0; i < 16 * 7; i++) {
+    const d = addDays(hs, i), p = planOf(d); let cl = '';
+    if (d > t) cl = 'f'; else if (isTrained(d)) cl = 't'; else if (d < f) cl = ''; else if (p !== 'rest' && d < t) cl = 'm'; else if (p !== 'rest') cl = 'p';
+    cells += `<i class="${cl} ${d===t?'c':''}" title="${fD(d)}"></i>`;
+  }
+  h += `<h2>Antrenman devamlılığı</h2><div class="card"><p class="sub" style="margin:0">Son 16 hafta · satırlar Pazartesi–Pazar</p><div class="hm">${cells}</div>
+  <div class="leg" style="margin-top:10px"><span><i style="height:10px;width:10px"></i>Antrenman</span><span><i style="height:10px;width:10px;background:#4a1d1a"></i>Kaçırılan</span><span><i style="height:10px;width:10px;background:var(--s2)"></i>Dinlenme</span></div>
+  ${tr ? `<p class="sub">Planlanan ${tr.planned} antrenman gününün ${tr.done} tanesi tamamlandı.</p>` : ''}</div>
+  <h2>Haftalık antrenman sayısı</h2><div class="card">${fig('pw','sm')}</div>
+  <h2>Haftalık kardiyo (dk)</h2><div class="card">${fig('pc','sm')}</div>
+  <h2>Kilo değişimi</h2><div class="card">${fig('pbw','sm')}
+  ${bw.length > 1 ? `<p class="sub">Başlangıçtan beri: <b>${(bw[bw.length-1].kg - bw[0].kg > 0 ? '+' : '') + fN(Math.round((bw[bw.length-1].kg - bw[0].kg)*10)/10)} kg</b></p>` : ''}
+  <div class="btns" style="grid-template-columns:1.2fr 1fr"><input type="date" id="bwd" value="${t}" aria-label="Tarih" style="margin-top:10px"><input id="bwk" inputmode="decimal" placeholder="kg" aria-label="Kilo" style="margin-top:10px"></div>
+  <button class="btn a" data-act="bwadd">Kilo kaydet</button>
+  ${bw.length ? `<table class="tbl" style="margin-top:12px"><tbody>${bw.slice().reverse().slice(0, 10).map(b => `<tr><td>${fDY(b.d)}</td><td class="n">${fN(b.kg)} kg</td><td class="n" style="width:44px"><button class="x" data-act="bwdel" data-d="${b.d}" aria-label="Sil">×</button></td></tr>`).join('')}</tbody></table>` : ''}</div>`;
+  return h;
+}
+
+/* ---------- HEDEFLER ---------- */
+function vGoals(){
+  let h = `<header class="top"><div><p class="ey">Planlama</p><h1>Hedefler</h1></div></header>
+  <div class="card"><h3>Seviye testi</h3><p class="sub">Başlangıç seviyeni ölç, sana uygun hedefler önerilsin. 4–6 haftada bir tekrarlayıp gelişimini karşılaştırabilirsin.</p>
+  ${S.tests.length ? `<p class="sub">Son test: ${fDY(S.tests[S.tests.length-1].d)} · toplam ${S.tests.length} test</p>` : ''}
+  <button class="btn a" data-act="test">${S.tests.length ? 'Yeni test yap' : 'Teste başla'}</button>${S.tests.length ? `<button class="btn o" data-act="lasttest">Son testin önerileri</button>` : ''}</div>
+  <h2>Kalistenik hedefleri</h2>`;
+  for (const c of CALI) {
+    const T = S.cali[c.id], t = curTarget(c.id), sec = T.unit === 'sec';
+    const hist = T.hist.slice(-4);
+    h += `<div class="card"><div class="ch"><h3>${esc(c.name)}</h3><span class="tag ${t?'ok':''}">${t ? `${t.sets} × ${fVs(c.id, t.per)}` : 'Hedef yok'}</span></div>
+    <div class="seg" style="margin:12px 0 0"><button class="${!sec?'on g':''}" data-act="unit" data-id="${c.id}" data-u="reps">Tekrar</button><button class="${sec?'on g':''}" data-act="unit" data-id="${c.id}" data-u="sec">Süre (sn)</button></div>
+    ${stepRow(c.id, 'sets', 'Set sayısı', T.sets, 1)}
+    ${stepRow(c.id, 'per', sec ? 'Set başına süre (sn)' : 'Set başına tekrar', T.per, sec ? 5 : 1)}
+    ${stepRow(c.id, 'step', sec ? 'Artış adımı (sn)' : 'Artış adımı (tekrar)', T.step, sec ? 5 : 1)}
+    ${t ? `<button class="btn a" data-act="inc" data-id="${c.id}">Hedefi kademeli artır (+${fVs(c.id, T.step)})</button>` : ''}
+    ${readyToRaise(c.id) ? `<p class="sub acc">Son iki antrenmanda hedefi tamamladın — artırmaya hazırsın.</p>` : ''}
+    ${hist.length ? `<p class="sub">Hedef geçmişi: ${hist.map(x => `${fD(x.d)} ${x.sets}×${fVs(c.id, x.per)}`).join(' → ')}</p>` : ''}</div>`;
+  }
+  h += `<h2>Kardiyo hedefi</h2><div class="card">${stepRow('_c', 'cardio', 'Antrenman başına (dk)', S.set.cardio, 5)}<p class="sub">Pazartesi, Çarşamba ve Cuma için. Haftalık hedef: ${3 * S.set.cardio} dk.</p></div>
+  <h2>Haftalık program</h2><div class="card flat">${[1,2,3,4,5,6,0].map(i => `<div class="row"><span class="rt"><b>${DOW[i]}</b><small>${PLAN[i]==='fit' ? 'Fitness (8 hareket) + ' + S.set.cardio + ' dk kardiyo' : PLAN[i]==='cali' ? 'Kalistenik: şınav, ip atlama, squat, mekik' : 'Dinlenme veya hafif yürüyüş'}</small></span></div>`).join('')}</div>`;
+  return h;
+}
+const stepRow = (id, k, label, v, st) => `<div class="frow"><span>${label}</span><div class="stp"><button data-act="tg" data-id="${id}" data-k="${k}" data-n="${-st}" aria-label="Azalt">−</button><input data-in="tg" data-id="${id}" data-k="${k}" inputmode="numeric" placeholder="—" value="${v != null ? esc(fN(v)) : ''}" aria-label="${label}"><button data-act="tg" data-id="${id}" data-k="${k}" data-n="${st}" aria-label="Arttır">+</button></div></div>`;
+function setTarget(id, k, v){
+  if (id === '_c') { if (v > 0) S.set.cardio = v; save(); return; }
+  const T = S.cali[id]; T[k] = v > 0 ? v : null;
+  if (k !== 'step' && T.sets > 0 && T.per > 0) {
+    const last = T.hist[T.hist.length-1], rec = {d:today(), sets:T.sets, per:T.per};
+    if (last && last.d === rec.d) T.hist[T.hist.length-1] = rec; else T.hist.push(rec);
+  }
+  save();
+}
+
+/* ---------- KOÇ ---------- */
+const GOALS = {lose:'Yağ yakmak', muscle:'Kas kazanmak', strength:'Güçlenmek', keep:'Formu korumak'};
+const EXPS = {new:'Yeni başlayan', mid:'Orta seviye', adv:'İleri seviye'};
+const RANGE = {lose:[10,15], muscle:[8,12], strength:[5,8], keep:[8,12]};
+const SMALL = new Set(['curl','ohte','pullover']);
+let profDraft = null;
+const goalOf = () => (S.profile && S.profile.goal) || 'muscle';
+const curBW = () => { const b = S.bw[S.bw.length-1]; return b ? b.kg : (S.profile && S.profile.weight) || null; };
+const ageNow = () => { const p = S.profile; if (!p || !p.age) return null; return p.age + Math.floor(daysBetween(p.at || today(), today()) / 365.25); };
+function body(){
+  const p = S.profile; if (!p) return null;
+  const w = curBW(), h = p.height, a = ageNow(); if (!w || !h || !a) return null;
+  const bmi = w / ((h / 100) ** 2);
+  const bmr = 10 * w + 6.25 * h - 5 * a + (p.sex === 'f' ? -161 : 5);
+  const tdee = bmr * 1.55, adj = {lose:-450, muscle:250, strength:150, keep:0}[p.goal] || 0;
+  return {w, h, a, bmi, bmiC: bmi < 18.5 ? 'Zayıf' : bmi < 25 ? 'Normal' : bmi < 30 ? 'Fazla kilolu' : 'Obez',
+    bmr:Math.round(bmr), tdee:Math.round(tdee / 10) * 10, kcal:Math.round((tdee + adj) / 50) * 50,
+    prot:Math.round(w * ({lose:2.0, muscle:1.8, strength:1.8, keep:1.6}[p.goal] || 1.6)), water:Math.round(w * 0.035 * 10) / 10};
+}
+function nextFor(id, d){
+  const l = lastFit(id, d); if (!l) return null;
+  const [lo, hi] = RANGE[goalOf()], inc = SMALL.has(id) ? 2 : 2.5;
+  const top = stat(l.sets).mw, work = l.sets.filter(s => (s.w || 0) === top), minR = Math.min(...work.map(s => s.r));
+  if (top > 0 && minR >= hi) return {w:top + inc, r:`${lo}–${lo + 2}`, kind:'up', why:`Son antrenmanda ${fN(top)} kg ile ağır setlerin hepsinde ${hi}+ tekrar yaptın. Ağırlığı ${fN(inc)} kg artırma zamanı.`};
+  if (minR < lo) return {w:top, r:`${lo}–${hi}`, kind:'hold', why:`${fN(top)} kg ile hedef aralığın (${lo}–${hi} tekrar) altında kaldın. Ağırlığı sabit tut, önce tekrarları aralığa çıkar.`};
+  return {w:top, r:`${Math.min(hi, minR + 1)}+`, kind:'reps', why:`${fN(top)} kg ile her sette 1 tekrar fazlasını hedefle. Tüm setlerde ${hi} tekrara ulaşınca ağırlığı artır.`};
+}
+function weekPRs(wk){
+  const end = addDays(wk, 6), out = [];
+  for (const e of FIT) {
+    let best = null;
+    for (const s of fitSessions(e.id)) { const m = stat(s.sets).mw; if (s.d >= wk && s.d <= end && best != null && m > best) { out.push(`${e.name} ${fN(m)} kg`); } best = Math.max(best ?? 0, m); }
+  }
+  return out;
+}
+function weekScore(wk = weekStart(today()), t = today()){ let pl = 0, tr = 0, ct = 0, cd = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(wk, i); if (d > t) break; const p = planOf(d);
+    if (p !== 'rest' && (d < t || isTrained(d))) { pl++; if (isTrained(d)) tr++; }
+    if (p === 'fit' && (d < t || cardioMin(d) > 0)) ct += S.set.cardio;
+    cd += cardioMin(d);
+  }
+  if (!pl && !ct) return null;
+  const a = pl ? tr / pl : 1, b = ct ? Math.min(1, cd / ct) : 1, wd = S.bw.some(x => x.d >= wk && x.d <= t) ? 1 : 0;
+  const sc = Math.round(a * 60 + b * 30 + wd * 10);
+  return {wk, sc, tr, pl, cd, ct, wd, g: sc >= 90 ? 'Mükemmel' : sc >= 75 ? 'Çok iyi' : sc >= 60 ? 'İyi' : sc >= 40 ? 'Geliştirilmeli' : 'Zayıf'};
+}
+function coach(){
+  const out = [], add = (lvl, title, text, act) => out.push({lvl, title, text, act});
+  const p = S.profile || {}, t = today(), trained = Object.keys(S.days).filter(isTrained).sort();
+  const pt = planOf(t);
+  if (pt !== 'rest' && !isTrained(t)) add('tip', `Bugün ${PLAN_N[pt]} günü`, pt === 'fit' ? `8 hareket ve ${S.set.cardio} dk kardiyo seni bekliyor. Önce 5–10 dk ısın.` : 'Şınav, ip atlama, squat ve mekik. Hedeflerini tutturmaya odaklan.', 'bugun');
+  if (!trained.length) add('tip', 'İlk antrenmanını kaydet', 'Kayıtların biriktikçe sana özel ilerleme önerileri vereceğim. İlk gün ağırlıkları rahat kaldırabileceğin seviyede seç.', 'bugun');
+  const last = trained[trained.length-1];
+  if (last) { const gap = daysBetween(last, t); if (gap >= 7) add('warn', `${gap} gündür antrenman yok`, 'Geri dönerken ilk antrenmanda ağırlıkları %10 kadar düşür; vücudunu yeniden alıştır, sakatlık riskini azalt.', 'bugun'); }
+  let run = 0; for (let d = t; isTrained(d) && run < 30; d = addDays(d, -1)) run++;
+  if (run >= 6) add('warn', 'Dinlenmeye ihtiyacın var', `${run} gündür üst üste antrenman yapıyorsun. Kaslar dinlenirken gelişir; en az bir gün tam dinlen.`);
+  const c14 = consistency(14);
+  if (c14 && c14.planned >= 3) { const pc = Math.round(c14.p * 100);
+    if (pc >= 90) add('good', `Devamlılık harika: %${pc}`, 'Son iki haftada planlı antrenmanlarının neredeyse hepsini yaptın. Gelişimin en büyük anahtarı bu.');
+    else if (pc >= 60) add('tip', `Devamlılık %${pc}`, `Son 14 günde ${c14.planned} planlı günün ${c14.done} tanesini yaptın. Kaçırdığın günü hafta sonuna kaydırabilirsin.`);
+    else add('warn', `Devamlılık düşük: %${pc}`, `Son 14 günde ${c14.planned} planlı günün yalnızca ${c14.done} tanesini yaptın. Vaktin azsa kısa yap: ilk 4 hareket + 15 dk kardiyo, ama günü boş geçme.`); }
+  const wk = weekStart(t); let ct = 0, cd = 0;
+  for (let i = 0; i < 7; i++) { const d = addDays(wk, i); if (d > t) break; if (planOf(d) === 'fit' && (d < t || cardioMin(d) > 0)) ct += S.set.cardio; cd += cardioMin(d); }
+  if (ct > 0) { if (cd >= ct) add('good', 'Kardiyo yolunda', `Bu hafta ${cd} dk kardiyo yaptın. Kalp-damar sağlığın ve yağ yakımın için çok iyi.`);
+    else add(p.goal === 'lose' ? 'warn' : 'tip', 'Kardiyo eksik', `Bu hafta şu ana kadar ${cd}/${ct} dk kardiyo. ${p.goal === 'lose' ? 'Yağ yakma hedefin için kardiyoyu aksatma.' : 'Antrenman sonunda 30 dk’yı tamamlamaya çalış.'}`, 'bugun'); }
+  const prs = weekPRs(wk); if (prs.length) add('good', `Bu hafta ${prs.length} rekor`, prs.join(', ') + '. Harika iş, aynen devam!');
+  for (const e of FIT) {
+    const ses = fitSessions(e.id); if (ses.length < 2) continue;
+    const be = ses.map(s => stat(s.sets).be);
+    if (be.length >= 4 && be[be.length-4] > 0 && Math.max(...be.slice(-3)) <= be[be.length-4] * 1.005) add('warn', `${e.name}: platodasın`, 'Son 3 antrenmanda ilerleme yok. Bir hafta ağırlığı %10 azalt (deload), sonra yeniden yüklen. Uykunu ve protein alımını da kontrol et.');
+    else { const a = be[be.length-1], b = Math.max(...be.slice(0, -1)); if (b > 0 && a < b * 0.88) add('warn', `${e.name}: performans düştü`, 'Son antrenmanın en iyi seviyenin belirgin altında. Yorgunluk, uyku veya beslenme etkili olabilir. Bir sonraki antrenmanda zorlamadan formu koru.'); }
+  }
+  const lfd = Object.keys(S.days).sort().reverse().find(d => FIT.some(e => doneSets(S.days[d].fit[e.id]).length));
+  if (lfd) { const miss = FIT.filter(e => !doneSets(S.days[lfd].fit[e.id]).length); if (miss.length && miss.length < 8) add('tip', 'Atlanan hareketler', `${fD(lfd)} antrenmanında yapılmayanlar: ${miss.map(e => e.name).join(', ')}. Dengeli gelişim için hepsini yapmaya çalış.`); }
+  for (const c of CALI) {
+    if (readyToRaise(c.id)) add('good', `${c.name}: hedefi artır`, `Son iki antrenmanda hedefini tamamladın. Hedefini ${fVs(c.id, S.cali[c.id].step)} artırmaya hazırsın.`, 'hedefler');
+    const cs = caliSessions(c.id).slice(-2);
+    if (cs.length === 2 && cs.every(o => { const s = caliSucc(o.e); return s != null && s < 0.7; })) add('tip', `${c.name}: hedef fazla zorlayıcı`, 'Son iki antrenmanda hedefin %70’inin altında kaldın. Set başına hedefi biraz düşürmek ilerlemeni hızlandırır.', 'hedefler');
+  }
+  const lt = S.tests[S.tests.length-1];
+  if (!lt) add('tip', 'Seviye testini yap', 'Kalistenik hedeflerin için başlangıç seviyeni ölçelim. 10 dakikanı alır.', 'test');
+  else if (daysBetween(lt.d, t) >= 42) add('tip', 'Yeni test zamanı', `Son seviye testin ${daysBetween(lt.d, t)} gün önceydi. Yeniden test ederek ne kadar geliştiğini gör.`, 'test');
+  const lb = S.bw[S.bw.length-1];
+  if (!lb || daysBetween(lb.d, t) >= 7) add('tip', 'Tartılma zamanı', 'Haftada en az bir kez, sabah aç karnına tartıl ve kaydet. Kilo trendini buna göre değerlendiriyorum.', 'tartil');
+  const win = S.bw.filter(x => daysBetween(x.d, t) <= 28);
+  if (win.length >= 2) {
+    const span = daysBetween(win[0].d, win[win.length-1].d);
+    if (span >= 7) {
+      const rate = (win[win.length-1].kg - win[0].kg) / span * 7, rs = `${rate > 0 ? '+' : ''}${fN(Math.round(rate * 100) / 100)} kg/hafta`, g = p.goal || 'keep';
+      if (g === 'lose') { if (rate <= -1.1) add('warn', `Çok hızlı kilo kaybı (${rs})`, 'Bu hızda kas da kaybedebilirsin. Günlük kaloriyi 150–200 kcal artır, proteini yüksek tut.');
+        else if (rate <= -0.2) add('good', `Kilo kaybı ideal (${rs})`, 'Haftada 0,25–1 kg arası sağlıklı ve sürdürülebilir. Aynen devam.');
+        else add('warn', `Kilo vermede durgunluk (${rs})`, 'Günlük kaloriyi yaklaşık 200 kcal azalt ya da günlük adımını 2–3 bin artır. Şekerli içecek ve atıştırmalıkları kontrol et.'); }
+      else if (g === 'muscle') { if (rate > 0.6) add('warn', `Kilo çok hızlı artıyor (${rs})`, 'Bu hız yağ artışına yol açar. Kaloriyi biraz azalt; hedef haftada 0,1–0,5 kg.');
+        else if (rate >= 0.1) add('good', `Kilo artışı ideal (${rs})`, 'Kas kazanımı için doğru hızdasın.');
+        else add('tip', `Kilo artmıyor (${rs})`, 'Kas kazanmak için hafif kalori fazlası gerekir. Günlük yaklaşık 200 kcal ekle (örneğin bir avuç kuruyemiş + muz).'); }
+      else if (Math.abs(rate) > 0.4) add('tip', `Kilo değişiyor (${rs})`, 'Hedefin kiloyu korumak; beslenmeni buna göre dengele.');
+      else add('good', `Kilo dengede (${rs})`, 'Kilon stabil, güç ve form gelişimine odaklanabilirsin.');
+      if (p.targetKg && curBW()) { const diff = p.targetKg - curBW(); if (Math.abs(diff) >= 0.5 && Math.sign(diff) === Math.sign(rate) && Math.abs(rate) >= 0.05) add('tip', `Hedef kiloya ${fN(Math.round(Math.abs(diff) * 10) / 10)} kg kaldı`, `Bu hızla yaklaşık ${Math.ceil(Math.abs(diff / rate))} haftada ${fN(p.targetKg)} kg’a ulaşırsın.`); }
+    }
+  }
+  const age = ageNow();
+  if (age >= 40) add('tip', 'Isınma ve toparlanma', 'Yaşın gereği her antrenmandan önce 8–10 dk ısınma ve ilk harekette 1–2 hafif ısınma seti çok önemli. Eklem ağrısı olursa ağırlığı artırma.');
+  if (p.exp === 'new' && trained.length < 12) add('tip', 'Önce form', 'İlk haftalarda ağırlıktan çok tekniğe odaklan. Her tekrarı kontrollü yap; inişte 2–3 saniye.');
+  const o = {warn:0, tip:1, good:2};
+  return out.sort((a, b) => o[a.lvl] - o[b.lvl]);
+}
+const LV = {warn:['no','Dikkat'], tip:['','Öneri'], good:['ok','Tebrikler']};
+const ACTN = {bugun:'Bugüne git', hedefler:'Hedeflere git', test:'Teste başla', tartil:'Kilo gir'};
+function insightHTML(x){ return `<div class="card"><div class="ch"><h3>${esc(x.title)}</h3><span class="tag ${LV[x.lvl][0]}">${LV[x.lvl][1]}</span></div><p class="sub" style="font-size:15px">${esc(x.text)}</p>${x.act ? `<button class="btn o" data-act="cact" data-k="${x.act}" style="min-height:44px;font-size:15px">${ACTN[x.act]}</button>` : ''}</div>`; }
+const coachAv = `<svg viewBox="0 0 48 48" class="cav" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#123d1f"/><circle cx="24" cy="19" r="7" fill="#30d158"/><path d="M11 39c2-7 7-10 13-10s11 3 13 10" fill="#30d158"/></svg>`;
+function coachMini(){
+  if (!S.profile) return `<div class="card coach">${coachAv}<div><h3>Koçunla tanış</h3><p class="sub">Yaşını, boyunu ve kilonu gir; ilerlemeni takip edip sana tavsiyeler vereyim.</p><button class="btn a" data-act="cact" data-k="koc" style="min-height:44px;font-size:15px">Başla</button></div></div>`;
+  const ins = coach().filter(x => x.act !== 'bugun' || x.lvl === 'warn')[0];
+  if (!ins) return '';
+  return `<div class="card coach">${coachAv}<div><p class="xs mut">Koçundan</p><h3>${esc(ins.title)}</h3><p class="sub">${esc(ins.text)}</p><button class="btn o" data-act="cact" data-k="koc" style="min-height:44px;font-size:15px">Tüm tavsiyeler</button></div></div>`;
+}
+function profForm(){
+  const f = profDraft;
+  const chips = (k, obj) => `<div class="chips" style="flex-wrap:wrap">${Object.entries(obj).map(([v, n]) => `<button class="chip ${f[k]===v?'on':''}" data-act="pset" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
+  const inp = (k, l, ph, im = 'numeric') => `<label class="lab" for="pf-${k}">${l}</label><input id="pf-${k}" data-in="prof" data-k="${k}" inputmode="${im}" placeholder="${ph}" value="${f[k] != null ? esc(k === 'name' ? f[k] : fN(f[k])) : ''}" ${k === 'name' ? 'autocomplete="given-name"' : ''}>`;
+  return `<div class="card"><h3>${S.profile ? 'Profilini düzenle' : 'Seni tanıyayım'}</h3><p class="sub">Bu bilgiler yalnızca telefonunda saklanır.</p>
+  ${inp('name', 'Adın (isteğe bağlı)', 'Adın', 'text')}
+  <div class="btns" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div>${inp('age', 'Yaş', 'yıl')}</div><div>${inp('height', 'Boy (cm)', 'cm')}</div><div>${inp('weight', 'Kilo (kg)', 'kg', 'decimal')}</div></div>
+  <span class="lab">Cinsiyet (kalori hesabı için)</span>${chips('sex', {m:'Erkek', f:'Kadın'})}
+  <span class="lab">Ana hedefin</span>${chips('goal', GOALS)}
+  <span class="lab">Antrenman deneyimin</span>${chips('exp', EXPS)}
+  ${inp('targetKg', 'Hedef kilo (isteğe bağlı)', 'kg', 'decimal')}
+  <button class="btn a" data-act="psave">Kaydet</button>${S.profile ? '<button class="btn o" data-act="pcancel">Vazgeç</button>' : ''}</div>`;
+}
+function vCoach(){
+  const p = S.profile;
+  let h = `<header class="top"><div><p class="ey">Kişisel koçun</p><h1>${p && p.name ? 'Merhaba ' + esc(p.name) : 'Koç'}</h1></div>${coachAv.replace('class="cav"', 'class="cav big"')}</header>`;
+  if (!p || profDraft) { if (!profDraft) profDraft = {sex:'m', goal:'muscle', exp:'new'}; return h + (p ? '' : `<p class="sub" style="font-size:15px;margin:-4px 2px 14px">Ben senin antrenman koçunum. Kayıtlarını her gün inceler; devamlılığını, kuvvet artışını, kardiyonu ve kilo trendini değerlendirip ne yapman gerektiğini söylerim. Önce seni tanıyayım.</p>`) + profForm(); }
+  let ws = weekScore(), lastWk = false;
+  if (!ws) { const pw = addDays(weekStart(today()), -7); ws = weekScore(pw, addDays(pw, 6)); lastWk = !!ws; }
+  const b = body(), ins = coach();
+  if (ws) { const r = 26, C = 2 * Math.PI * r;
+    h += `<div class="card"><div class="ch" style="justify-content:flex-start;gap:16px"><svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" stroke="#2a2a2e"/><circle cx="32" cy="32" r="${r}" stroke="#30d158" stroke-linecap="round" stroke-dasharray="${(C * ws.sc / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" fill="#f5f5f7" font-size="17" font-weight="700">${ws.sc}</text></svg>
+    <div><p class="xs mut">${lastWk ? 'Geçen haftanın' : 'Bu haftanın'} koç puanı</p><h3>${ws.g}</h3><p class="sub">Antrenman ${ws.tr}/${ws.pl} · Kardiyo ${ws.cd}/${ws.ct} dk · Tartı ${ws.wd ? '✓' : '—'}</p></div></div></div>`; }
+  h += `<h2>Tavsiyelerim</h2>` + (ins.length ? ins.map(insightHTML).join('') : `<div class="card empty">Şu an her şey yolunda. Kayıt girmeye devam et.</div>`);
+  const nf = (() => { for (let i = 0; i < 8; i++) { const d = addDays(today(), i); if (planOf(d) === 'fit' && !(i === 0 && isTrained(d))) return d; } return null; })();
+  if (nf) { const rows = FIT.map(e => { const n = nextFor(e.id, nf); return n ? `<tr><td>${esc(e.name)}</td><td class="n">${fN(n.w)} kg</td><td class="n">${n.r}</td></tr>` : ''; }).join('');
+    h += `<h2>Sonraki fitness: ${DOW[pd(nf).getDay()]}</h2><div class="card">${rows ? `<table class="tbl"><thead><tr><th>Hareket</th><th class="n">Ağırlık</th><th class="n">Tekrar</th></tr></thead><tbody>${rows}</tbody></table><p class="sub">Çift ilerleme yöntemi: hedef aralık ${RANGE[goalOf()].join('–')} tekrar (${GOALS[goalOf()].toLocaleLowerCase('tr')} hedefine göre). Aralığın üstüne çıkınca ağırlık artar.</p>` : '<p class="mut">İlk fitness antrenmanından sonra her hareket için ağırlık ve tekrar önereceğim.</p>'}</div>`; }
+  h += `<h2>Vücut analizi</h2><div class="card">`;
+  if (b) h += `<div class="prs" style="margin-top:0"><div><span>Vücut kitle indeksi</span><b>${fN(Math.round(b.bmi * 10) / 10)}</b><span>${b.bmiC}</span></div><div><span>Günlük kalori</span><b>${b.kcal}</b><span>kcal · tahmini</span></div><div><span>Protein</span><b>${b.prot} g</b><span>günlük</span></div></div>
+    <p class="sub">Bazal metabolizma ${b.bmr} kcal, aktivite ile yaklaşık ${b.tdee} kcal harcıyorsun. “${GOALS[goalOf()]}” hedefin için günde yaklaşık ${b.kcal} kcal ve ${b.prot} g protein öneririm. Su: günde ${fN(b.water)} litre. Kaslı vücutlarda kitle indeksi yanıltıcı olabilir.</p>`;
+  h += `<label class="lab" for="ckg">Bugünkü kilon (kg)</label><div class="btns" style="grid-template-columns:1fr 120px"><input id="ckg" inputmode="decimal" placeholder="${b ? fN(b.w) : 'kg'}" value="${bwOn(today()) != null ? esc(fN(bwOn(today()))) : ''}"><button class="btn a" data-act="ckgsave" style="margin-top:0;min-height:48px">Kaydet</button></div></div>`;
+  h += `<h2>Profil</h2><div class="card"><p class="sub" style="margin:0;font-size:15px">${ageNow()} yaş · ${p.height} cm · ${fN(curBW())} kg · ${p.sex === 'f' ? 'Kadın' : 'Erkek'}<br>Hedef: ${GOALS[p.goal]}${p.targetKg ? ` (${fN(p.targetKg)} kg)` : ''} · ${EXPS[p.exp]}</p><button class="btn o" data-act="pedit">Profili düzenle</button></div>
+  <p class="mut xs" style="margin-top:14px;text-align:center">Koç tavsiyeleri kayıtlarına dayanan genel önerilerdir; sağlık sorunun varsa doktoruna danış.</p>`;
+  return h;
+}
+function saveProfile(){
+  const f = profDraft, age = num(f.age), h = num(f.height), w = num(f.weight), tk = num(f.targetKg);
+  if (!(age >= 12 && age <= 100)) return toast('Yaşını gir (12–100)');
+  if (!(h >= 120 && h <= 230)) return toast('Boyunu cm olarak gir (120–230)');
+  if (!(w >= 30 && w <= 300)) return toast('Kilonu gir (30–300 kg)');
+  S.profile = {name:(f.name || '').trim().slice(0, 30), age:Math.round(age), height:Math.round(h), weight:w, sex:f.sex === 'f' ? 'f' : 'm', goal:GOALS[f.goal] ? f.goal : 'muscle', exp:EXPS[f.exp] ? f.exp : 'new', targetKg:tk > 0 ? tk : null, at:today()};
+  if (curBW() !== w || !S.bw.length) setBW(today(), w);
+  profDraft = null; save(); toast('Profil kaydedildi'); render();
+}
+
+/* ---------- AYARLAR ---------- */
+function vSet(){
+  const nDays = Object.keys(S.days).filter(hasAny).length;
+  const standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  const embedded = window.self !== window.top;
+  let h = `<header class="top"><div><p class="ey">Uygulama</p><h1>Ayarlar</h1></div></header>`;
+  if (embedded) h += `<div class="hint warn" style="margin:0 0 12px">Önizleme modundasın. Verilerin kalıcı ve çevrimdışı saklanması için uygulamayı kendi adresinden açıp ana ekrana ekle (kurulum adımları aşağıda).</div>`;
+  h += `<h2 style="margin-top:6px">Yedekleme</h2><div class="card"><p class="sub" style="margin:0">Veriler yalnızca bu cihazda saklanır. ${nDays} günlük kayıt var. Son yedek: <b>${S.set.lastBackup ? fDY(S.set.lastBackup.slice(0,10)) : 'hiç alınmadı'}</b></p>
+  <button class="btn a" data-act="export">Yedek dosyası oluştur</button><button class="btn" data-act="copy">Yedeği panoya kopyala</button>
+  <p class="sub">Dosyayı “Dosyalar’a Kaydet” ile iCloud Drive’a koyarsan telefon değişse bile geri yükleyebilirsin.</p></div>
+  <h2>Geri yükleme</h2><div class="card"><button class="btn" data-act="import" style="margin-top:0">Yedek dosyasından geri yükle</button>
+  <label class="lab" for="paste">veya yedek metnini yapıştır</label><textarea id="paste" placeholder='{"app":"kisisel-antrenman", …}'></textarea><button class="btn" data-act="importtxt">Metinden geri yükle</button>
+  ${readLS(PREV) ? `<button class="btn o" data-act="restoreprev">Bugünün başındaki otomatik kopyaya dön</button>` : ''}
+  ${readLS(BEFORE) ? `<button class="btn o" data-act="restorebefore">Son geri yüklemeyi geri al</button>` : ''}</div>`;
+  if (!standalone) h += `<h2>iPhone’a kurulum</h2><div class="card"><ol class="steps"><li>Uygulamanın adresini Safari’de aç.</li><li>Alttaki Paylaş düğmesine dokun.</li><li>“Ana Ekrana Ekle”yi seç ve “Ekle”ye dokun.</li><li>Artık ana ekrandaki simgeden, internetsiz de açabilirsin.</li></ol></div>`;
+  h += `<h2>Veri</h2><div class="card"><p class="sub" style="margin:0" id="pers">Depolama durumu kontrol ediliyor…</p><button class="btn d" data-act="wipe">Tüm verileri sil</button></div>
+  <p class="mut xs" style="text-align:center;margin-top:18px">Antrenman Günlüğü ${APPV} · hesap yok, internet gerekmez</p>`;
+  setTimeout(async () => { const el = $('pers'); if (!el) return; let p = false; try { p = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false; } catch (e) {}
+    el.textContent = (standalone ? 'Ana ekran uygulaması olarak çalışıyor. ' : '') + (p ? 'Kalıcı depolama etkin.' : 'Veriler tarayıcı deposunda ve yedek veritabanında tutuluyor.') + ' Her değişiklik anında kaydedilir.'; }, 0);
+  return h;
+}
+const backupJSON = () => JSON.stringify({app:'kisisel-antrenman', v:1, exported:new Date().toISOString(), data:S});
+function markBackup(){ S.set.lastBackup = today() + 'T' + new Date().toTimeString().slice(0, 8); save(); render(); }
+async function exportFile(){
+  const name = `antrenman-yedek-${today()}.json`, txt = backupJSON();
+  try {
+    const file = new File([txt], name, {type:'application/json'});
+    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:name}); markBackup(); toast('Yedek paylaşıldı'); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try {
+    const u = URL.createObjectURL(new Blob([txt], {type:'application/json'}));
+    const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 5000); markBackup(); toast('Yedek dosyası oluşturuldu');
+  } catch (e) { toast('Dosya oluşturulamadı — panoya kopyalamayı dene'); }
+}
+async function copyBackup(){
+  try { await navigator.clipboard.writeText(backupJSON()); markBackup(); toast('Yedek panoya kopyalandı — Notlar’a yapıştırıp saklayabilirsin'); }
+  catch (e) { const ta = $('paste'); if (ta) { ta.value = backupJSON(); ta.focus(); ta.select(); } toast('Kopyalanamadı. Metin aşağıdaki kutuya kondu, elle kopyala.'); }
+}
+async function importText(txt){
+  let o; try { o = JSON.parse(txt); } catch (e) { toast('Geçersiz yedek: metin okunamadı'); return; }
+  const data = o && o.data ? o.data : o;
+  if (!data || typeof data.days !== 'object') { toast('Geçersiz yedek: antrenman verisi bulunamadı'); return; }
+  const n = Object.keys(data.days).length;
+  if (!await ask('Yedeği geri yükle', `${n} günlük kayıt içeren yedek yüklenecek. Mevcut verilerin bununla değiştirilecek (istersen sonra geri alabilirsin).`, 'Geri yükle')) return;
+  writeLS(BEFORE, JSON.stringify(S));
+  S = migrate(data); save(); toast('Yedek geri yüklendi'); render();
+}
+
+/* ---------- diyalog & bildirim ---------- */
+function ask(title, msg, ok = 'Tamam', danger, typed){
+  return new Promise(res => {
+    $('dlgb').innerHTML = `<h3>${esc(title)}</h3><p>${esc(msg)}</p>${typed ? `<input id="dlgi" style="margin-top:12px" placeholder="${esc(typed)} yaz" autocomplete="off">` : ''}<div class="btns"><button class="btn" id="dlgn">Vazgeç</button><button class="btn ${danger?'d':'a'}" id="dlgy">${esc(ok)}</button></div>`;
+    $('dlg').hidden = false;
+    const done = v => { $('dlg').hidden = true; res(v); };
+    $('dlgn').onclick = () => done(false);
+    $('dlgy').onclick = () => { if (typed && ($('dlgi').value || '').trim().toLocaleUpperCase('tr') !== typed) { toast(`Onay için ${typed} yaz`); return; } done(true); };
+  });
+}
+let toastT;
+function toast(m, cls = ''){ const t = $('toast'); t.textContent = m; t.className = 'toast ' + cls; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, cls === 'pr' ? 4200 : 2800); }
+
+/* ---------- sayfa (sheet) ---------- */
+function openSheet(s){ sheet = s; renderSheet(); $('sheet').hidden = false; $('sheet').scrollTop = 0; document.body.style.overflow = 'hidden'; }
+function renderSheet(){ if (!sheet) return; const el = $('sheet'), st = el.scrollTop; el.innerHTML = sheet.kind === 'ex' ? vEx(sheet.id, sheet.d) : sheet.kind === 'test' ? vTest() : vTestRes(); el.scrollTop = st; mountCharts(); }
+function closeSheet(){
+  if (sheet && sheet.kind === 'ex') { checkPR(sheet.id, sheet.d); pruneEx(sheet.id, sheet.d); }
+  sheet = null; $('sheet').hidden = true; $('sheet').innerHTML = ''; document.body.style.overflow = ''; render();
+}
+function pruneEx(id, d){ const x = S.days[d]; if (!x || !x.fit[id]) return; const e = x.fit[id]; if (!doneSets(e).length && !(e.note || '').trim()) { delete x.fit[id]; save(); } }
+function refreshSets(){ const el = $('sets'); if (el && sheet) el.innerHTML = setsHTML(sheet.id, sheet.d); }
+
+/* ---------- canlı güncellemeler ---------- */
+function refreshCali(id, d){
+  const e = S.days[d] && S.days[d].cali[id]; const sc = caliSucc(e), t = e && e.t;
+  const p = $('p-' + id); if (p) p.textContent = sc == null ? '' : '%' + Math.round(sc*100);
+  const b = $('b-' + id); if (b) b.style.width = Math.round((sc||0)*100) + '%';
+  const tt = $('tot-' + id); if (tt) tt.textContent = `Toplam: ${fV(id, caliTotal(e))}${t ? ` / ${fV(id, t.sets * t.per)}` : ''}`;
+  const ds2 = $('dsucc'); if (ds2) ds2.textContent = dsTxt(d);
+  document.querySelectorAll(`#cc-${id} input`).forEach(inp => { const v = num(inp.value); inp.classList.toggle('hit', !!(t && v >= t.per)); });
+}
+function refreshCardio(d){
+  const m = cardioMin(d), ok = m >= S.set.cardio, w = weekStats(weekStart(d)).cMin;
+  const c = $('cst'); if (c) { c.textContent = ok ? 'Tamamlandı' : 'Tamamlanmadı'; c.className = 'tag ' + (ok ? 'ok' : 'no'); }
+  if ($('wkc')) $('wkc').textContent = w + ' dk'; if ($('wkc2')) $('wkc2').textContent = w;
+  document.querySelectorAll('.qk button').forEach(b => b.classList.toggle('on', +b.dataset.n === m));
+}
+function setBW(d, kg){ S.bw = S.bw.filter(b => b.d !== d); if (kg != null && kg > 0) S.bw.push({d, kg}); S.bw.sort((a, b) => a.d < b.d ? -1 : 1); save(); }
+
+/* ---------- olaylar ---------- */
+document.addEventListener('click', async ev => {
+  const tb = ev.target.closest('#tabs button'); if (tb) { if (sheet) closeSheet(); go(tb.dataset.tab); return; }
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, d = cur;
+  switch (a) {
+    case 'go': cur = b.dataset.d; render(); break;
+    case 'open': cur = b.dataset.d; go('bugun'); break;
+    case 'shift': cur = addDays(cur, +b.dataset.n); render(); break;
+    case 'ptype': { const t = b.dataset.t, x = getDay(d, true); if (t === PLAN[pd(d).getDay()]) delete x.type; else x.type = t; save(); render(); break; }
+    case 'ex': openSheet({kind:'ex', id:b.dataset.id, d}); break;
+    case 'close': closeSheet(); break;
+    case 'fs': { const e = materialize(sheet.id, sheet.d), s = e.sets[+b.dataset.i], f = b.dataset.f, n = +b.dataset.n;
+      let v = (s[f] != null ? s[f] : (f === 'r' ? 0 : 0)) + n; if (f === 'r' && s[f] == null && n > 0) { const l = lastFit(sheet.id, sheet.d); const pv = l && l.sets[+b.dataset.i]; v = pv ? pv.r : 1; }
+      s[f] = Math.max(0, Math.round(v * 100) / 100); save(); refreshSets(); break; }
+    case 'addset': { const e = materialize(sheet.id, sheet.d), l = e.sets[e.sets.length-1]; e.sets.push({w:l ? l.w : null, r:null}); save(); refreshSets(); break; }
+    case 'delset': { const e = materialize(sheet.id, sheet.d); e.sets.splice(+b.dataset.i, 1); save(); refreshSets(); break; }
+    case 'toprog': { const id = b.dataset.id; sheet = null; $('sheet').hidden = true; document.body.style.overflow = ''; gTab = 'fit'; gEx = id; go('gelisim'); break; }
+    case 'caliadd': { const x = getDay(d, true), id = b.dataset.id; const e = x.cali[id] = x.cali[id] || {sets:[], note:''}; const t = curTarget(id); while (e.sets.length < Math.max(t ? t.sets : 3, e.sets.length)) e.sets.push(null); e.sets.push(null); save(); render(); break; }
+    case 'cstep': case 'cset': { const x = getDay(d, true); const v = a === 'cset' ? +b.dataset.n : Math.max(0, (x.cardio.min || 0) + +b.dataset.n); x.cardio.min = v; if (!x.cardio.kind && planOf(d) === 'rest') x.cardio.kind = 'Yürüyüş'; save(); const inp = document.querySelector('[data-in="cmin"]'); if (inp) inp.value = v; refreshCardio(d); break; }
+    case 'ckind': { const x = getDay(d, true); x.cardio.kind = x.cardio.kind === b.dataset.k ? '' : b.dataset.k; save(); document.querySelectorAll('[data-act="ckind"]').forEach(c => c.classList.toggle('on', c.dataset.k === x.cardio.kind)); break; }
+    case 'test': testDraft = {d:today(), res:{}}; openSheet({kind:'test'}); break;
+    case 'lasttest': openSheet({kind:'testres', i:S.tests.length - 1}); break;
+    case 'savetest': { const res = {}; for (const c of CALI) { const v = num(testDraft.res[c.id]); if (v != null && v > 0) res[c.id] = v; }
+      if (!Object.keys(res).length) { toast('En az bir hareketin sonucunu gir'); break; }
+      S.tests.push({d:testDraft.d || today(), res}); S.tests.sort((x, y) => x.d < y.d ? -1 : 1); save();
+      openSheet({kind:'testres', i:S.tests.findIndex(t => t.res === res)}); toast('Test kaydedildi'); break; }
+    case 'apply': { const id = b.dataset.id; S.cali[id].sets = 3; setTarget(id, 'per', +b.dataset.v); toast(`${CALN[id].name} hedefi: 3 × ${fVs(id, +b.dataset.v)}`); b.textContent = 'Uygulandı ✓'; break; }
+    case 'applyall': { const t = S.tests[sheet.i]; for (const c of CALI) if (t.res[c.id] != null) { S.cali[c.id].sets = 3; setTarget(c.id, 'per', suggest(c.id, t.res[c.id])); } toast('Tüm hedefler uygulandı'); closeSheet(); break; }
+    case 'inc': { const id = b.dataset.id, T = S.cali[id]; if (!curTarget(id)) break; setTarget(id, 'per', T.per + (T.step || 1)); toast(`Yeni hedef: ${T.sets} × ${fVs(id, T.per)}`); render(); break; }
+    case 'tg': { const id = b.dataset.id, k = b.dataset.k, n = +b.dataset.n; const curV = id === '_c' ? S.set.cardio : S.cali[id][k];
+      let v = curV == null ? (k === 'sets' ? 3 : Math.abs(n)) : Math.max(Math.abs(n) === 5 && k !== 'sets' ? 5 : 1, curV + n); if (curV == null && n < 0) v = null;
+      setTarget(id, k, v); render(); break; }
+    case 'unit': { const id = b.dataset.id; if (S.cali[id].unit !== b.dataset.u) { S.cali[id].unit = b.dataset.u; S.cali[id].step = b.dataset.u === 'sec' ? 15 : 2; save(); render(); } break; }
+    case 'cact': { const k = b.dataset.k; if (k === 'test') { testDraft = {d:today(), res:{}}; openSheet({kind:'test'}); } else if (k === 'tartil') { if (tab !== 'koc') go('koc'); setTimeout(() => { const i = $('ckg'); if (i) { i.scrollIntoView({block:'center'}); i.focus(); } }, 50); } else go(k); break; }
+    case 'pset': profDraft[b.dataset.k] = b.dataset.v; b.parentElement.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); break;
+    case 'psave': saveProfile(); break;
+    case 'pedit': { const p = S.profile; profDraft = {name:p.name, age:ageNow(), height:p.height, weight:curBW(), sex:p.sex, goal:p.goal, exp:p.exp, targetKg:p.targetKg}; render(); window.scrollTo(0, 0); break; }
+    case 'pcancel': profDraft = null; render(); break;
+    case 'ckgsave': { const v = num($('ckg').value); if (!(v >= 30 && v <= 300)) { toast('Geçerli bir kilo gir'); break; } setBW(today(), v); toast('Kilo kaydedildi'); render(); break; }
+    case 'gtab': gTab = b.dataset.k; render(); break;
+    case 'gex': gEx = b.dataset.id; render(); break;
+    case 'gmet': gMet = b.dataset.k; render(); break;
+    case 'gcal': gCali = b.dataset.id; render(); break;
+    case 'bwadd': { const dd = $('bwd').value, kg = num($('bwk').value); if (!dd || !(kg > 0)) { toast('Tarih ve kilo gir'); break; } setBW(dd, kg); toast('Kilo kaydedildi'); render(); break; }
+    case 'bwdel': setBW(b.dataset.d, null); render(); break;
+    case 'export': exportFile(); break;
+    case 'copy': copyBackup(); break;
+    case 'import': $('file').click(); break;
+    case 'importtxt': { const v = ($('paste').value || '').trim(); if (!v) { toast('Önce yedek metnini yapıştır'); break; } importText(v); break; }
+    case 'restoreprev': case 'restorebefore': { const j = readLS(a === 'restoreprev' ? PREV : BEFORE); if (!j) break;
+      if (!await ask('Geri dön', a === 'restoreprev' ? 'Veriler bugünün başındaki haline döndürülecek. Bugün girdiğin değişiklikler kaybolur.' : 'Son geri yüklemeden önceki verilere dönülecek.', 'Geri dön')) break;
+      const now = JSON.stringify(S); S = migrate(JSON.parse(j)); writeLS(BEFORE, now); save(); toast('Veriler geri alındı'); render(); break; }
+    case 'wipe': { if (!await ask('Tüm verileri sil', 'Bütün antrenman geçmişin, hedeflerin ve kilo kayıtların silinecek. Önce yedek almanı öneririz.', 'Sil', true, 'SİL')) break;
+      writeLS(BEFORE, JSON.stringify(S)); S = fresh(); save(); toast('Tüm veriler silindi'); render(); break; }
+  }
+});
+document.addEventListener('input', ev => {
+  const el = ev.target, k = el.dataset && el.dataset.in; if (!k) return;
+  const d = cur;
+  switch (k) {
+    case 'fw': case 'fr': { const e = materialize(sheet.id, sheet.d), s = e.sets[+el.dataset.i]; if (!s) break; const v = num(el.value); s[k === 'fw' ? 'w' : 'r'] = v == null ? null : (k === 'fr' ? Math.round(v) : v); save(); el.closest('.set').classList.toggle('ok', s.r > 0); break; }
+    case 'exnote': { const e = materialize(sheet.id, sheet.d); e.note = el.value; save(); break; }
+    case 'cali': { const id = el.dataset.id, x = getDay(d, true); const e = x.cali[id] = x.cali[id] || {sets:[], note:''}; const i = +el.dataset.i;
+      while (e.sets.length <= i) e.sets.push(null); const v = num(el.value); e.sets[i] = v == null ? null : Math.max(0, Math.round(v));
+      const t = curTarget(id); if (t && (d === today() || !e.t)) e.t = t; save(); refreshCali(id, d); break; }
+    case 'cmin': { const x = getDay(d, true), v = num(el.value); x.cardio.min = v == null ? null : Math.max(0, Math.round(v)); if (!x.cardio.kind && planOf(d) === 'rest') x.cardio.kind = 'Yürüyüş'; save(); refreshCardio(d); break; }
+    case 'dnote': { const x = getDay(d, true); x.note = el.value; save(); break; }
+    case 'bw': { const v = num(el.value); setBW(d, v); break; }
+    case 'test': testDraft.res[el.dataset.id] = el.value; break;
+    case 'prof': profDraft[el.dataset.k] = el.value; break;
+    case 'tdate': testDraft.d = el.value || today(); break;
+  }
+});
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if (el.id === 'file') { const f = el.files && el.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => importText(String(r.result)); r.onerror = () => toast('Dosya okunamadı'); r.readAsText(f); el.value = ''; return; }
+  const k = el.dataset && el.dataset.in;
+  if (k === 'tg') { const v = num(el.value); setTarget(el.dataset.id, el.dataset.k, v == null ? null : Math.round(v)); render(); }
+  if ((k === 'fw' || k === 'fr') && sheet) checkPR(sheet.id, sheet.d);
+});
+window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS.includes(t) && t !== tab) { tab = t; render(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !sheet) { /* gün değişmiş olabilir */ render(); } });
+
+/* ---------- başlangıç ---------- */
+async function init(){
+  const j = readLS(KEY); let s = null; try { s = j ? JSON.parse(j) : null; } catch (e) {}
+  S = migrate(s);
+  render();
+  try {
+    const ij = await idb.get(KEY);
+    if (ij) { const o = JSON.parse(ij); if ((o.updated || 0) > (S.updated || 0)) { S = migrate(o); writeLS(KEY, ij); render(); } }
+    else if (j) idb.put(KEY, j);
+  } catch (e) {}
+  if (j && readLS(PREVDAY) !== today()) { writeLS(PREV, j); writeLS(PREVDAY, today()); }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  try { if ('serviceWorker' in navigator && window.self === window.top && /^https:|^http:\/\/(localhost|127\.)/.test(location.href)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+init();
+}
+</script>
+</body>
+</html>
